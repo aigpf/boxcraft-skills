@@ -1,0 +1,32 @@
+[
+  {
+    "key": "fangyuan",
+    "name": "阿里妈妈方圆体",
+    "file": "AlimamaFangYuanTiVF-Thin.woff2",
+    "url": "https://agent-box.oss-cn-beijing.aliyuncs.com/fonts/AlimamaFangYuanTiVF-Thin.woff2"
+  },
+  {
+    "key": "daoli",
+    "name": "阿里妈妈刀隶体",
+    "file": "AlimamaDaoLiTi-Regular.woff2",
+    "url": "https://agent-box.oss-cn-beijing.aliyuncs.com/fonts/AlimamaDaoLiTi-Regular.woff2"
+  },
+  {
+    "key": "dakai",
+    "name": "阿里妈妈东方大楷",
+    "file": "AlimamaDongFangDaKai-Regular.woff2",
+    "url": "https://agent-box.oss-cn-beijing.aliyuncs.com/fonts/AlimamaDongFangDaKai-Regular.woff2"
+  },
+  {
+    "key": "shuhei",
+    "name": "阿里妈妈数黑体",
+    "file": "AlimamaShuHeiTi-Bold.woff2",
+    "url": "https://agent-box.oss-cn-beijing.aliyuncs.com/fonts/AlimamaShuHeiTi-Bold.woff2"
+  },
+  {
+    "key": "lingdong",
+    "name": "阿里妈妈灵动体",
+    "file": "AlimamaAgileVF-Thin.woff2",
+    "url": "https://agent-box.oss-cn-beijing.aliyuncs.com/fonts/AlimamaAgileVF-Thin.woff2"
+  }
+]

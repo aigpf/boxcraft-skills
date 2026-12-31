@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>盒子工坊-我的设计</title>
+<style>
+:root{--bg:#f5f2ec;--panel:#fffdf9;--line:#e5ded2;--ink:#3a342c;--sub:#8b8172;--accent:#d2732b;--accent-d:#b85d1e;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;}
+header{height:60px;display:flex;align-items:center;gap:12px;padding:0 22px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(145deg,#e08a45,#c4651c);display:flex;align-items:center;justify-content:center;color:#fff;}
+.logo svg{width:18px;height:18px;}
+h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.5px;}
+.count{font-size:12px;color:var(--sub);margin-left:auto;white-space:nowrap;}
+.ai-new-btn{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;height:32px;padding:0 13px;border-radius:8px;border:1px solid #e8cdb4;background:#fdf1e4;color:var(--accent-d);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.15s;}
+.ai-new-btn:hover{background:#f6e6d4;border-color:var(--accent);}
+.ai-new-btn svg{width:14px;height:14px;flex:0 0 14px;}
+main{max-width:1180px;margin:26px auto;padding:0 20px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(70,50,25,.06);transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(70,50,25,.13);}
+.thumb{height:150px;background:#efe9dd;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--line);}
+.thumb img{max-width:100%;max-height:100%;object-fit:contain;}
+.noimg{color:#b3a895;font-size:12px;}
+.body{padding:14px 15px 16px;display:flex;flex-direction:column;gap:8px;flex:1;}
+.name{font-size:15px;font-weight:700;line-height:1.3;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.series-badge{font-size:10px;padding:1px 6px;border-radius:5px;background:#eaf4ee;color:#2e5b39;font-weight:600;}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.tag{font-size:11px;padding:2px 8px;border-radius:6px;background:#f3e7d8;color:var(--accent-d);font-weight:600;}
+code{font-size:11px;color:var(--sub);background:#f6f2ea;padding:2px 6px;border-radius:5px;word-break:break-all;}
+.updated{font-size:11px;color:var(--sub);}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:6px;}
+.btn{flex:1;text-align:center;padding:8px 0;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;transition:.15s;}
+.btn.wb{background:var(--accent);color:#fff;}
+.btn.wb:hover{background:var(--accent-d);}
+.btn.pv{background:#fff;color:var(--ink);border:1px solid var(--line);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;}
+.btn.pv:hover{background:#faf8f4;border-color:#cfc6b8;}
+.btn.pv svg,.btn.share svg{width:12px;height:12px;flex:0 0 12px;opacity:.85;}
+.empty{text-align:center;color:var(--sub);padding:80px 20px;font-size:14px;}
+@media(max-width:640px){header{gap:8px;padding:0 12px;}h1{font-size:15px;}.ai-new-btn{padding:0 9px;font-size:11px;}main{padding:0 12px;}.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7l9-4.5Z"/><path d="M3 7l9 4.5L21 7M12 11.5v10"/></svg></span>
+  <h1>盒子工坊-我的设计</h1>
+  <span class="count">共 {{COUNT}} 份设计稿</span>
+  <button type="button" class="ai-new-btn" id="btnAiNew" title="复制提示词给 WorkBuddy，由 AI 新建独立设计稿"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>使用AI新建设计</button>
+</header>
+<main><div class="grid">{{CARDS}}</div>{{EMPTY}}</main>
+{{EXTRA}}
+</body>
+</html>

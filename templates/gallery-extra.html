@@ -1,0 +1,228 @@
+<div id="mask" class="mask" hidden>
+  <div class="dlg">
+    <div class="dlg-h">删除设计</div>
+    <div class="dlg-b">确定删除「<b id="dlgName"></b>」吗？<br><span class="warn">会同时删除本地文件夹与列表记录，无法撤销。</span></div>
+    <div class="dlg-tip" id="dlgTip" hidden></div>
+    <div class="dlg-f">
+      <button type="button" class="btn-cancel" id="dlgCancel">取消</button>
+      <button type="button" class="btn-ok" id="dlgOk">确认删除</button>
+    </div>
+  </div>
+</div>
+<div id="pvMask" class="pv-mask" hidden>
+  <div class="pv-modal">
+    <div class="pv-h"><h2 id="pvName">成品台预览</h2><button id="pvClose" title="关闭">×</button></div>
+    <iframe id="pvFrame" title="成品台预览"></iframe>
+    <div class="pv-f"><a id="pvOpen" href="#" target="_blank" rel="noopener" class="pv-open">在新窗口打开</a></div>
+  </div>
+</div>
+<div id="shareMask" class="share-mask" hidden>
+  <div class="share-modal">
+    <div class="share-h">
+      <div><h2>发布在线预览分享</h2><p>成品台是只读预览页，发布到线上后客户点链接或扫码就能查看</p></div>
+      <button id="btnShareClose" title="关闭">×</button>
+    </div>
+    <div class="share-b">
+      <p class="share-lead">工作台只留给自己改稿，不会对外发布。要生成可分享的成品台，请回到 WorkBuddy 对话，把下面这句话发给它：</p>
+      <div class="share-tip" id="shareTip"></div>
+      <div class="share-actions">
+        <button type="button" class="share-copy" id="btnShareCopy">复制这句话</button>
+        <span class="share-note">WorkBuddy 会发布成品台，并返回在线链接地址 + 地址二维码。</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="aiNewMask" class="share-mask" hidden>
+  <div class="share-modal">
+    <div class="share-h">
+      <div><h2>使用 AI 新建设计</h2><p>新建一份独立设计稿（新的设计稿 ID），不影响已有设计</p></div>
+      <button id="btnAiNewClose" title="关闭">×</button>
+    </div>
+    <div class="share-b">
+      <p class="share-lead">把下面这句话发给 WorkBuddy，并补充盒型、尺寸、材质与图案风格，它会直接新建设计并同步到这里：<a class="ai-boxes-link" href="https://box.qianqianquege.com/#boxes" target="_blank" rel="noopener" title="查看全部支持盒型（新窗口打开）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0 7.54.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>查看支持盒型</a></p>
+      <div class="share-tip" id="aiNewTip"></div>
+      <div class="share-actions">
+        <button type="button" class="share-copy" id="btnAiNewCopy">复制这句话</button>
+        <span class="share-note">可指定现有盒型，或让 AI 按你的需求推荐盒型与尺寸。</span>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+.card{position:relative;}
+.del{position:absolute;top:9px;right:9px;z-index:3;width:26px;height:26px;border:0;border-radius:50%;background:rgba(255,253,249,.92);color:var(--sub);font-size:19px;line-height:24px;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12);padding:0;}
+.del:hover{background:#c0392b;color:#fff;}
+.mask,.pv-mask{position:fixed;inset:0;background:rgba(30,24,16,.42);display:flex;align-items:center;justify-content:center;z-index:100;}
+.mask[hidden],.pv-mask[hidden]{display:none;}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:360px;max-width:90vw;padding:22px 24px;box-shadow:0 18px 48px rgba(0,0,0,.2);}
+.dlg-h{font-size:16px;font-weight:700;margin-bottom:12px;}
+.dlg-b{font-size:13px;line-height:1.7;color:var(--ink);}
+.dlg-b b{color:var(--accent-d);}
+.dlg-b .warn{font-size:12px;color:var(--sub);}
+.dlg-tip{margin-top:12px;font-size:12px;padding:8px 10px;border-radius:7px;background:#fdecea;color:#a52a1e;}
+.dlg-tip[hidden]{display:none;}
+.dlg-f{display:flex;gap:10px;margin-top:20px;}
+.dlg-f button{flex:1;padding:9px 0;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--line);}
+.btn-cancel{background:#fff;color:var(--ink);}
+.btn-ok{background:#c0392b;color:#fff;border-color:#c0392b !important;}
+.btn-ok:disabled{opacity:.6;cursor:default;}
+.pv-modal{background:var(--panel);border-radius:16px;width:min(1100px,94vw);height:min(78vh,860px);display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(20,12,4,.3);overflow:hidden;}
+.pv-h{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);}
+.pv-h h2{font-size:15px;font-weight:700;margin:0;}
+.pv-h button{width:30px;height:30px;border-radius:8px;font-size:17px;color:#8a8175;background:#f6f3ee;border:0;cursor:pointer;}
+.pv-modal iframe{flex:1;border:0;width:100%;background:#fff;}
+.pv-f{padding:8px 18px;border-top:1px solid var(--line);text-align:right;}
+.pv-open{font-size:12px;color:var(--accent-d);text-decoration:none;font-weight:600;}
+.btn.share{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;background:#fdf1e4;color:var(--accent-d);border:1px solid #e8cdb4;cursor:pointer;}
+.btn.share:hover{background:#f6e6d4;border-color:var(--accent);}
+.btn.share svg{width:15px;height:15px;flex:0 0 15px;}
+.share-mask{position:fixed;inset:0;background:rgba(30,25,18,.42);display:flex;align-items:center;justify-content:center;z-index:110;padding:30px;backdrop-filter:blur(3px);}
+.share-mask[hidden]{display:none;}
+.share-modal{background:var(--panel);border-radius:16px;width:min(520px,100%);box-shadow:0 24px 70px rgba(20,12,4,.3);overflow:hidden;}
+.share-h{padding:18px 22px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);}
+.share-h h2{font-size:16px;font-weight:700;margin:0;}
+.share-h p{font-size:12px;color:var(--sub);margin:3px 0 0;line-height:1.5;}
+.share-h button{width:30px;height:30px;flex:0 0 30px;border-radius:8px;font-size:17px;color:#8a8175;background:#f6f3ee;border:0;cursor:pointer;}
+.share-b{padding:18px 22px 22px;}
+.share-lead{font-size:12.5px;color:#5d554b;line-height:1.7;margin:0;}
+.share-tip{margin:12px 0 14px;padding:12px 14px;background:#fdf1e4;border:1px dashed #e6c9ae;border-radius:10px;font-size:13px;color:#8a4c12;font-weight:600;line-height:1.6;user-select:all;word-break:break-all;}
+.share-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.share-copy{padding:8px 16px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:0;background:var(--accent);color:#fff;}
+.share-copy:hover{background:var(--accent-d);}
+.share-note{font-size:11.5px;color:var(--sub);line-height:1.5;}
+.ai-boxes-link{display:inline-flex;align-items:center;gap:4px;vertical-align:-3px;margin-left:6px;padding:2px 8px;border-radius:6px;border:1px solid #e8cdb4;background:#fdf1e4;color:var(--accent-d);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap;transition:.15s;}
+.ai-boxes-link:hover{background:#f6e6d4;border-color:var(--accent);}
+.ai-boxes-link svg{width:12px;height:12px;flex:0 0 12px;}
+</style>
+<script>
+(function(){
+  var API='http://127.0.0.1:7107';
+  var mask=document.getElementById('mask'), nameEl=document.getElementById('dlgName');
+  var cancel=document.getElementById('dlgCancel'), ok=document.getElementById('dlgOk');
+  var pvMask=document.getElementById('pvMask'), pvFrame=document.getElementById('pvFrame');
+  var pvName=document.getElementById('pvName'), pvClose=document.getElementById('pvClose'), pvOpen=document.getElementById('pvOpen');
+  var target=null;
+  function openDel(card){ target=card; nameEl.textContent=card.querySelector('.name') ? card.querySelector('.name').textContent : card.dataset.id; mask.hidden=false; }
+  function closeDel(){ mask.hidden=true; target=null; var t=document.getElementById('dlgTip'); if(t) t.hidden=true; }
+  function tip(msg,isErr){ var t=document.getElementById('dlgTip'); t.textContent=msg; t.className=isErr ? 'dlg-tip err' : 'dlg-tip'; t.hidden=false; }
+  document.querySelectorAll('[data-del]').forEach(function(b){
+    b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); openDel(b.closest('.card')); });
+  });
+  cancel.addEventListener('click',closeDel);
+  mask.addEventListener('click',function(e){ if(e.target===mask) closeDel(); });
+  ok.addEventListener('click',function(){
+    if(!target) return;
+    var id=target.dataset.id, card=target;
+    ok.disabled=true; ok.textContent='删除中…';
+    fetch(API+'/api/design/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})})
+      .then(function(r){ return r.json().then(function(j){ return {s:r.status,j:j}; }); })
+      .then(function(o){
+        window.__delDebug=o;
+        if(o.j.ok){ card.remove(); var n=document.querySelectorAll('.card').length; var c=document.querySelector('.count'); if(c) c.textContent='共 '+n+' 份设计稿'; closeDel(); }
+        else tip('删除失败：'+(o.j.error || ('HTTP '+o.s)), true);
+      })
+      .catch(function(err){ window.__delDebug={error:String(err)}; tip('连接本地服务失败，请确认删除服务已启动（127.0.0.1:7107）。', true); })
+      .finally(function(){ ok.disabled=false; ok.textContent='确认删除'; });
+  });
+  // 成品台是构建时静态快照，读的是设计稿原始样式；工作台里改的颜色/纹理/上传素材
+  // 只存在本地草稿里。这里在打开预览时读取该设计的草稿 surface + artByDef，iframe 加载后
+  // 用与工作台预览弹窗完全相同的 bxh:surface 消息同步进去，保证两处预览看到同一份最新内容。
+  var pvDraft={surface:null,art:null,finish:null};
+  document.querySelectorAll('[data-pv]').forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.preventDefault();
+      var url=b.getAttribute('data-pv') || '#';
+      var card=b.closest('.card');
+      var id=card ? card.getAttribute('data-id') : '';
+      pvName.textContent='盒子工坊-'+(b.getAttribute('data-title') || '成品台预览');
+      pvDraft={surface:null,art:null,finish:null};
+      // 草稿主存本地 7107 服务，异步读取；失败回退 localStorage（小字段兜底）
+      try{
+        fetch('/api/draft?id='+encodeURIComponent(id)).then(function(r){return r.json();}).then(function(j){
+          var d=j && j.draft;
+          if(d){
+            if(d.surface) pvDraft.surface=d.surface;
+            if(d.artByDef && d.artByDef[id]) pvDraft.art=d.artByDef[id];
+            if(d.finish) pvDraft.finish=d.finish;
+          }
+          pvSyncSurf();
+        }).catch(function(){});
+      }catch(_){}
+      try{
+        var raw=localStorage.getItem('bxh_draft_'+id);
+        if(raw){
+          var o=JSON.parse(raw);
+          if(o&&o.surface&&!pvDraft.surface) pvDraft.surface=o.surface;
+          if(o&&o.artByDef&&o.artByDef[id]&&!pvDraft.art) pvDraft.art=o.artByDef[id];
+          if(o&&o.finish&&!pvDraft.finish) pvDraft.finish=o.finish;
+          pvSyncSurf();
+        }
+      }catch(_){}
+      // 先清空再加载，确保 load 事件每次都重新触发
+      pvFrame.src='about:blank';
+      setTimeout(function(){ pvFrame.src=url; pvOpen.href=url; pvMask.hidden=false; },0);
+    });
+  });
+  function pvSyncSurf(){
+    if(!pvDraft.surface && !pvDraft.art && !pvDraft.finish) return;
+    var msg={type:'bxh:surface', art:pvDraft.art, finish:pvDraft.finish};
+    if(pvDraft.surface) msg.surface=pvDraft.surface;
+    try{ pvFrame.contentWindow.postMessage(msg, '*'); }catch(_){}
+  }
+  if(pvFrame.addEventListener) pvFrame.addEventListener('load', pvSyncSurf);
+  function closePv(){ pvMask.hidden=true; pvFrame.src='about:blank'; }
+  pvClose.addEventListener('click',closePv);
+  pvMask.addEventListener('click',function(e){ if(e.target===pvMask) closePv(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(!pvMask.hidden) closePv(); else if(!mask.hidden) closeDel(); else if(aiNewMask && !aiNewMask.hidden) aiNewMask.hidden=true; } });
+  /* 发布在线预览分享：提示语带当前卡片的设计 id + 标题，复制后发给 WorkBuddy */
+  var shareMask=document.getElementById('shareMask'), shareTipEl=document.getElementById('shareTip');
+  var shareClose=document.getElementById('btnShareClose'), shareCopy=document.getElementById('btnShareCopy');
+  function sharePrompt(btn){
+    var id=btn.getAttribute('data-share') || '';
+    var nm=btn.getAttribute('data-title') || '';
+    var who=id ? ('设计 id：'+id+(nm ? '（'+nm+'）' : '')) : (nm ? ('设计：'+nm) : '');
+    return '帮我生成在线成品台预览页面'+(who ? '，'+who : '')+'，并返回分享链接地址和二维码';
+  }
+  document.querySelectorAll('[data-share]').forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation();
+      if(shareTipEl) shareTipEl.textContent=sharePrompt(b);
+      if(shareMask) shareMask.hidden=false;
+    });
+  });
+  if(shareClose) shareClose.addEventListener('click',function(){ shareMask.hidden=true; });
+  function copyText(btn,text){
+    var old=btn.textContent;
+    function ok(){ btn.textContent='已复制 ✓'; setTimeout(function(){ btn.textContent=old; },1600); }
+    function fallback(){
+      var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); ok(); }
+      catch(e){ btn.textContent='请手动复制'; setTimeout(function(){ btn.textContent=old; },1600); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(ok).catch(fallback);
+    } else fallback();
+  }
+  if(shareCopy) shareCopy.addEventListener('click',function(){
+    copyText(shareCopy, shareTipEl ? shareTipEl.textContent.trim() : '');
+  });
+  /* 使用 AI 新建设计：提示词动态带出现有盒型，复制后发给 WorkBuddy 生成独立设计稿 */
+  var aiNewMask=document.getElementById('aiNewMask'), aiNewTip=document.getElementById('aiNewTip');
+  var aiNewBtn=document.getElementById('btnAiNew'), aiNewClose=document.getElementById('btnAiNewClose'), aiNewCopy=document.getElementById('btnAiNewCopy');
+  function aiNewPrompt(){
+    return '帮我使用 AI 新建一份包装设计（盒子工坊）：盒型、尺寸、材质、文字与图案风格我来说明；请新建一份独立设计稿（使用新的设计稿 ID，不要覆盖已有设计），并同步到「我的设计」列表';
+  }
+  if(aiNewBtn) aiNewBtn.addEventListener('click',function(e){
+    e.preventDefault();
+    if(aiNewTip) aiNewTip.textContent=aiNewPrompt();
+    if(aiNewMask) aiNewMask.hidden=false;
+  });
+  if(aiNewClose) aiNewClose.addEventListener('click',function(){ aiNewMask.hidden=true; });
+  if(aiNewMask) aiNewMask.addEventListener('click',function(e){ if(e.target===aiNewMask) aiNewMask.hidden=true; });
+  if(aiNewCopy) aiNewCopy.addEventListener('click',function(){
+    copyText(aiNewCopy, aiNewTip ? aiNewTip.textContent.trim() : '');
+  });
+})();
+</script>

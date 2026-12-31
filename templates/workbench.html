@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>盒子工坊-工作台</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://fastly.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+
+<header>
+  <a class="brand" id="brandHome" href="https://box.qianqianquege.com/" target="_blank" rel="noopener" title="盒型设计工作台">
+    <div class="logo" data-bxh-logo="bxh-mark-2026">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7l9-4.5Z"/><path d="M3 7l9 4.5L21 7M12 11.5v10"/></svg>
+    </div>
+    <div>
+      <h1>盒子工坊-工作台</h1>
+      <p hidden></p>
+      <div class="head-meta" id="headMeta"></div>
+    </div>
+  </a>
+  <div class="head-boxid" id="headBoxId" title="当前设计稿 ID / 盒型 ID">
+    <span class="head-boxid-tag">设计</span>
+    <code id="headBoxIdVal">—</code>
+    <span class="head-boxid-sub" id="headTypeId"></span>
+    <button type="button" class="head-boxid-copy" id="btnCopyBoxId" title="一键复制设计稿 ID" aria-label="一键复制设计稿 ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>复制 ID</button>
+  </div>
+  <div class="head-actions">
+    <button class="btn ghost" id="btnQuoteGlobalCfg" title="配置全局报价单价（建议让 AI 直接生成）">报价配置</button>
+    <button class="btn ghost share-btn" id="btnShare" title="生成可分享的在线成品台预览页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/></svg>发布在线预览分享</button>
+    <button class="btn ghost" id="btnPreview" title="预览当前设计的成品台"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.29-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>预览</button>
+    <button class="btn ghost" id="btnDerive" title="以当前设计为母版派生同系列款式">派生同系列</button>
+    <a class="btn ghost" id="btnMyDesigns" href="我的设计.html" title="查看所有设计稿">我的设计</a>
+    <div class="export-wrap" id="exportWrap">
+      <button class="btn primary" id="btnExport" title="导出刀版与印刷文件" aria-haspopup="true" aria-expanded="false">导出 <span class="caret">▾</span></button>
+      <div class="export-menu" id="exportMenu" role="menu">
+        <button type="button" id="btnPdfPrintCmyk" role="menuitem" title="印刷 PDF（CMYK 模式）：1:1 打印参考图，颜色与图片以 DeviceCMYK 输出（由 RGB 近似转换，不含 ICC 配置文件）">印刷PDF&nbsp;&nbsp;CMYK模式</button>
+        <button type="button" id="btnPdfPrintRgb" role="menuitem" title="印刷 PDF（RGB 模式）：按参考版式输出 1:1 多页 PDF（盒子工坊标识、尺寸信息栏、出血绿/切割蓝/折叠红、工艺面），不含报价页">印刷PDF&nbsp;&nbsp;RGB模式</button>
+        <button type="button" id="btnPdfStruct" role="menuitem" title="刀版 PDF：只导出外侧面刀版信息（出血绿 / 切割蓝 / 折叠红 + 尺寸信息栏），无纸色、无内侧面与元素图">刀版 PDF</button>
+        <button type="button" id="btnDxf" role="menuitem" title="刀版 DXF：只导出外侧面刀版信息，cuts(蓝) / bleeds(绿) / folds(红) 分层 + 底部信息栏，AC1009(R12) 兼容 Illustrator，单位 mm">刀版DXF</button>
+        <button type="button" id="btnPngPreview" role="menuitem" title="预览 PNG：当前设计展开图（含纸色、图案、切线 / 压痕线）">预览PNG</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 中：画布 -->
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="rulerH" class="ruler-h" aria-hidden="true"></canvas>
+    <canvas id="rulerV" class="ruler-v" aria-hidden="true"></canvas>
+    <div id="rulerCorner" class="ruler-corner" aria-hidden="true"></div>
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="legend">
+      <a id="lnkSupportedBoxes" class="mode-btn legend-link" href="https://box.qianqianquege.com/#boxes" target="_blank" rel="noopener" title="查看全部支持盒型（新窗口打开）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>查看支持盒型</span></a>
+      <span class="legend-sep"></span>
+      <span><i class="cut"></i>切线</span><span><i class="crease"></i>压痕线</span>
+    </div>
+    <div class="view-bar">
+      <button type="button" class="view-eye-btn" id="btnLayerToggle" title="图层" aria-label="图层" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 21 8 12 13 3 8 12 3"/><polyline points="3 12 12 17 21 12"/><polyline points="3 16 12 21 21 16"/></svg></button>
+      <div class="view-dock" id="viewDock">
+        <div class="view-menu" id="viewMenu">
+          <button type="button" id="btnGuideH" title="添加一条横向参考线">＋ 横向参考线</button>
+          <button type="button" id="btnGuideV" title="添加一条纵向参考线">＋ 纵向参考线</button>
+          <button type="button" id="btnGuideClear" title="清除全部参考线">清除参考线</button>
+          <label class="chk"><input type="checkbox" id="chkAnno" checked> 标注</label>
+          <label class="chk"><input type="checkbox" id="chkGuide" checked> 显示参考线</label>
+          <label class="chk"><input type="checkbox" id="chkRuler" checked> 显示标尺</label>
+        </div>
+        <div class="view-dock-row">
+          <button type="button" class="view-eye-btn" id="btnViewToggle" title="视图与参考线设置" aria-label="视图与参考线设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="layer-float" id="layerFloat" hidden>
+      <div class="lf-head"><span>图层</span><span class="lf-count" id="lfCount"></span><button type="button" id="lfClose" title="关闭图层" aria-label="关闭图层">×</button></div>
+      <div class="lf-list" id="lfList"></div>
+    </div>
+    <div class="minimap" id="minimap">
+      <div class="mm-head">
+        <button type="button" id="mmOuter" class="active" title="查看盒子外表面（正面）">外侧</button>
+        <span class="mm-sep">|</span>
+        <button type="button" id="mmInner" title="查看盒子内表面（背面，左右镜像）">内侧</button>
+        <span class="mm-sel" id="mmSelName">未选择面</span>
+      </div>
+      <svg id="miniStage" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="区域选择：双击任意面单独上色或贴纹理"></svg>
+      <div class="mm-meta">模型ID: <span id="mmModelId"></span></div>
+    </div>
+    <button type="button" class="region-toggle active" id="btnRegionToggle" title="区域选择：显示 / 隐藏右下角面板" aria-label="区域选择"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></button>
+    <div class="zoom-dock">
+      <button type="button" id="btnZoomOut" title="缩小">－</button>
+      <span class="zoom-pct" id="zoomPctVal">100%</span>
+      <button type="button" id="btnZoomIn" title="放大">＋</button>
+      <span class="zoom-sep"></span>
+      <button type="button" class="zoom-ico" id="btnZoomActual" title="盒型实际大小（100%）" aria-label="盒型实际大小"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="10" rx="1.5"/><path d="M8 4v3M16 4v3M8 17v3M16 17v3"/></svg></button>
+      <button type="button" class="zoom-ico" id="btnZoomFit" title="盒型适应画布大小" aria-label="盒型适应画布大小"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></button>
+    </div>
+    <div class="api-banner" id="apiBanner"></div>
+    <div class="stage-info" id="stageInfo"></div>
+  </div>
+
+  <!-- 右：3D 预览 + 参数（竖向排列） -->
+  <aside class="right" id="rightPane">
+    <div class="card3d" id="card3d">
+      <div class="c3d-head">
+        <span class="dot"></span>3D 预览
+        <div class="c3d-actions">
+          <button id="btnExpand" title="放大 / 还原"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+      </div>
+      <canvas id="cv3d"></canvas>
+      <div class="c3d-bar">
+        <button class="fold-btn" id="btnBarPlay" title="播放折叠动画"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="fold-btn" id="btnBarPause" title="暂停折叠动画" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+        <input type="range" id="foldRange" min="0" max="100" value="100"><span id="foldVal">100%</span>
+      </div>
+      <div class="c3d-fallback" id="c3dFallback">正在加载 3D 引擎…</div>
+    </div>
+
+
+    <div class="rp-tabs" id="rpTabs">
+      <button class="rp-tab active" data-tab="canvas">画布</button>
+      <button class="rp-tab" data-tab="asset">素材</button>
+      <button class="rp-tab" data-tab="element" id="rpTabElement" hidden>元素</button>
+      <button class="rp-tab" data-tab="text" id="rpTabText" hidden>文字</button>
+      <button class="rp-tab" data-tab="group" id="rpTabGroup" hidden>组合</button>
+      <button class="rp-tab" data-tab="quote">报价</button>
+    </div>
+    <div class="rp-panes" id="rpPanes">
+      <div class="rp-pane active" data-pane="canvas">      <div class="pane-h"><span class="bar"></span>尺寸/材质<button type="button" class="sm-edit" id="btnEditSizeMat" style="margin-left:auto">编辑</button></div>
+    <div class="group sm-group">
+      <div class="sm-rows">
+        <div class="sm-row"><span>制造尺寸(mm)</span><b id="smSizeText">-</b></div>
+        <div class="sm-row"><span>材质</span><b class="sm-mat"><i class="sm-swatch" id="smMatSwatch"></i><span id="smMatText">-</span></b></div>
+        <div class="sm-row"><span>厚度</span><b id="smThickText">-</b></div>
+      </div>
+    </div>
+    <!-- 兼容既有参数逻辑的隐藏控件（编辑框内容待补充） -->
+    <div id="sizeMatLegacy" hidden>
+      <div id="dimInputs" class="grid3"></div>
+      <select id="matSel"></select>
+      <div class="thick-row"><span>纸厚 t</span><input type="range" id="tRange" min="0.2" max="10" step="0.1" value="1.5"><b id="tVal">1.5 mm</b></div>
+    </div>
+    <div class="group" id="advGroup">
+      <h3>结构参数</h3>
+      <div id="advInputs" class="adv-grid"></div>
+    </div>
+    <div class="group surface-group" id="surfaceGroup">
+      <div class="face-mode-bar" id="faceModeBar" hidden>
+        <button type="button" id="btnFaceModeExit" title="返回全部面（Esc）">返回全部面</button>
+      </div>
+      <h3>颜色 / 背景</h3>
+      <div class="surface-tabs" id="surfaceTabs">
+        <button class="surface-tab active" id="surfTabColor" data-surface="color">颜色</button>
+        <button class="surface-tab" id="surfTabTexture" data-surface="texture">纹理</button>
+        <button class="surface-tab" id="surfTabAITexture" data-surface="aitexture">AI纹理</button>
+      </div>
+      <div class="surface-pane active" id="surfacePaneColor"><div class="swatches" id="swatches"></div></div>
+      <div class="surface-pane" id="surfacePaneTexture"><div class="tex-grid" id="texGrid"></div><div class="tex-hint">场景图片 JPG / PNG / WebP · 不超过 3MB</div><input type="file" id="fileSurface" accept="image/jpeg,image/png,image/webp" style="display:none"></div>
+      <div class="surface-pane" id="surfacePaneAITexture">
+        <div class="tex-grid" id="aiTexGrid"></div>
+        <div class="ai-hint">在线 AI 生成的纹理自动存到这里（与上传纹理分开）<button type="button" class="ai-hint-btn" data-ai-prompt="texture">复制生图提示词</button></div>
+      </div>
+      <div class="color-pop" id="colorPop" hidden>
+        <div class="cp-head"><span>自定义颜色</span><button type="button" id="cpClose" title="关闭">×</button></div>
+        <canvas id="cpCanvas" width="260" height="150"></canvas>
+        <input type="range" class="cp-hue" id="cpHue" min="0" max="360" value="0" aria-label="色相">
+        <div class="cp-row">
+          <span class="cp-preview" id="cpPreview" aria-label="当前颜色预览"></span>
+          <span class="cp-format">HEX</span>
+          <input type="text" id="cpHex" value="#FFFFFF" spellcheck="false" aria-label="十六进制颜色">
+          <span class="cp-alpha">100%</span>
+          <button type="button" id="cpPick" title="屏幕取色" aria-label="屏幕取色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-4 12-12 3 3L6 21l-4 1Z"/><path d="m16 4 2-2 4 4-2 2"/></svg></button>
+        </div>
+        <button type="button" class="cp-add" id="cpAdd">+ 添加并使用</button>
+      </div>
+    </div>
+    <div class="group finish-group" id="finishGroup">
+      <h3>表面处理</h3>
+      <div class="finish-row"><span>工艺</span><select id="finishSel" aria-label="表面处理工艺"><option value="none">无效果</option><option value="gloss">光膜</option><option value="matte">哑膜</option><option value="varnish">光油</option></select></div>
+    </div>
+      <div hidden><div class="summary" id="summary"></div><button class="btn-reset" id="btnReset">恢复当前盒型默认参数</button></div>
+      </div>
+      <div class="rp-pane" data-pane="asset" id="assetPane">
+        <div class="asset-tip">所有元素都可以使用AI绘制或生成</div>
+        <div class="surface-tabs asset-tabs" id="assetTabs">
+          <button class="surface-tab active" id="assetTabVector" data-asset="vector">矢量</button>
+          <button class="surface-tab" id="assetTabFont" data-asset="font">字体</button>
+          <button class="surface-tab" id="assetTabBitmap" data-asset="bitmap">位图</button>
+          <button class="surface-tab" id="assetTabAI" data-asset="ai">AI生图</button>
+        </div>
+        <div class="asset-pane active" id="assetPaneVector"><div class="asset-grid asset-grid-vector" id="assetVectorGrid"></div><input type="file" id="fileVector" accept=".svg,image/svg+xml" style="display:none"></div>
+        <div class="asset-pane" id="assetPaneFont">
+          <div class="asset-grid asset-grid-font" id="fontGrid">
+          <button type="button" class="font-card font-fangyuan" data-font="fangyuan" aria-label="阿里妈妈方圆体"><span class="font-badge">未下载</span><span class="font-sample"><img class="font-thumb" draggable="false" src="{{FONT_THUMB_FANGYUAN}}" alt=""></span><span class="font-progress"><i></i></span></button>
+          <button type="button" class="font-card font-daoli" data-font="daoli" aria-label="阿里妈妈刀隶体"><span class="font-badge">未下载</span><span class="font-sample"><img class="font-thumb" draggable="false" src="{{FONT_THUMB_DAOLI}}" alt=""></span><span class="font-progress"><i></i></span></button>
+          <button type="button" class="font-card font-dakai" data-font="dakai" aria-label="阿里妈妈东方大楷"><span class="font-badge">未下载</span><span class="font-sample"><img class="font-thumb" draggable="false" src="{{FONT_THUMB_DAKAI}}" alt=""></span><span class="font-progress"><i></i></span></button>
+          <button type="button" class="font-card font-shuhei" data-font="shuhei" aria-label="阿里妈妈数黑体"><span class="font-badge">未下载</span><span class="font-sample"><img class="font-thumb" draggable="false" src="{{FONT_THUMB_SHUHEI}}" alt=""></span><span class="font-progress"><i></i></span></button>
+          <button type="button" class="font-card font-lingdong" data-font="lingdong" aria-label="阿里妈妈灵动体"><span class="font-kind">英文字体</span><span class="font-badge">未下载</span><span class="font-sample"><img class="font-thumb" draggable="false" src="{{FONT_THUMB_LINGDONG}}" alt=""></span><span class="font-progress"><i></i></span></button>
+          </div>
+          <button type="button" class="font-import-btn" id="fontImportBtn">+ 导入新字体</button>
+        </div>
+        <div class="asset-pane" id="assetPaneBitmap"><div class="asset-grid asset-grid-bitmap" id="assetBitmapGrid"></div><input type="file" id="fileAsset" accept="image/jpeg,image/png,image/webp" style="display:none"></div>
+        <div class="asset-pane" id="assetPaneAI">
+          <div class="asset-grid asset-grid-ai" id="aiAssetGrid"></div>
+          <div class="ai-hint">在线 AI 生成的图片 / 矢量自动存到这里<button type="button" class="ai-hint-btn" data-ai-prompt="asset">复制生图提示词</button></div>
+        </div>
+      </div>
+      <div class="rp-pane" data-pane="element" id="elementPane">
+        <div class="el-title">快捷操作</div>
+        <div class="el-quick">
+          <button type="button" id="elDuplicate" title="复制并粘贴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+          <button type="button" id="elToolLayer" title="层级"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
+          <button type="button" id="elFlipBtn" title="翻转"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7 3 12l5 5M16 7l5 5-5 5"/></svg></button>
+          <button type="button" id="elToolLock" title="锁定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+          <button type="button" id="elToolDelete" title="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg></button>
+        </div>
+        <div class="el-sep"></div>
+        <div class="el-title">尺寸</div>
+        <div class="el-size">
+          <label class="el-num"><input type="number" id="elWidth" min="1" step="1"><span>宽</span></label>
+          <button type="button" class="el-lock active" id="elLock" title="锁定宽高比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+          <label class="el-num"><input type="number" id="elHeight" min="1" step="1"><span>高</span></label>
+        </div>
+        <div class="el-opacity"><span>透明度</span><input type="range" id="elOpacity" min="0" max="100" value="100"><label class="el-op-val"><input type="number" id="elOpacityVal" min="0" max="100" value="100"><i>%</i></label></div>
+        <div class="el-section" id="elColorSection" hidden>
+          <div class="el-sep"></div>
+          <div class="el-title">颜色</div>
+          <div class="el-color"><button type="button" class="cp-trigger" id="elColor" value="#1d1b19" aria-label="矢量图形颜色"><span class="cp-swatch"></span></button><span id="elColorTip">矢量图形可改颜色</span></div>
+        </div>
+        <div class="el-section" id="elProcessWrap" hidden>
+          <div class="el-sep"></div>
+          <div class="el-title">工艺</div>
+          <div id="elProcessSection">
+            <div id="elProcessList"></div>
+            <button type="button" class="el-process" id="elProcess">+ 添加工艺</button>
+            <div class="el-process-tip" id="elProcessTip" hidden>仅素材里的矢量图形可添加工艺</div>
+          </div>
+        </div>
+      </div>
+      <div class="rp-pane" data-pane="text" id="textPane">
+        <div class="tx-group">
+          <div class="tx-label">字符</div>
+          <div class="tx-row tx-row-font">
+            <select id="txFont" aria-label="文字字体"></select>
+            <label class="tx-size"><input type="number" id="txSize" min="8" max="300" step="0.6" value="48.6"><span>px</span></label>
+          </div>
+          <div class="tx-btn-row" id="txStyleRow">
+            <button type="button" data-tx="bold" title="加粗"><b>B</b></button>
+            <button type="button" data-tx="italic" title="斜体"><i>I</i></button>
+            <button type="button" data-tx="underline" title="下划线"><u>U</u></button>
+            <button type="button" data-tx="strike" title="删除线"><s>T</s></button>
+          </div>
+          <div class="tx-btn-row" id="txAlignRow">
+            <button type="button" data-tx-align="left" title="左对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h14"/></svg></button>
+            <button type="button" data-tx-align="center" class="active" title="居中对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M5 18h14"/></svg></button>
+            <button type="button" data-tx-align="right" title="右对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M10 12h10M6 18h14"/></svg></button>
+            <button type="button" data-tx-align="justify" title="两端对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          </div>
+          <div class="tx-btn-row" id="txSpacingRow">
+            <button type="button" data-tx="uppercase" title="全大写"><span>IT</span></button>
+            <button type="button" data-tx="tight" title="紧凑字距"><span>|A|</span></button>
+            <button type="button" data-tx="shadow" title="文字投影"><span>Ā</span></button>
+            <button type="button" data-tx="lineheight" title="宽松行距"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          </div>
+        </div>
+        <div class="tx-group tx-effect-group" id="txEffectGroup">
+          <div class="tx-label">特效</div>
+          <button type="button" class="tx-effect-trigger" id="txEffectBtn">
+            <span class="tx-effect-icon" id="txEffectIcon"></span>
+            <span class="tx-effect-name" id="txEffectName">文字特效</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="tx-effect-grid" id="txEffectGrid" hidden></div>
+          <div class="tx-effect-params" id="txEffectParams" hidden>
+            <div class="tx-effect-row">
+              <span class="tx-effect-plabel">强度</span>
+              <input type="range" id="txEffectStrength" min="0" max="100" value="50">
+              <label class="tx-effect-pval"><input type="number" id="txEffectStrengthVal" min="0" max="100" value="50"><i>%</i></label>
+            </div>
+            <div class="tx-effect-row tx-effect-color-row">
+              <span class="tx-effect-plabel">颜色</span>
+              <div class="tx-effect-colors" id="txEffectColors"></div>
+            </div>
+          </div>
+        </div>
+        <div class="tx-group">
+          <div class="tx-label">颜色</div>
+          <div class="tx-color"><button type="button" class="cp-trigger" id="txColor" value="#1d1b19" aria-label="文字颜色"><span class="cp-swatch"></span></button></div>
+        </div>
+        <div class="tx-group">
+          <div class="tx-label">透明度</div>
+          <div class="tx-opacity"><input type="range" id="txOpacity" min="0" max="100" value="100"><label class="tx-op-val"><input type="number" id="txOpacityVal" min="0" max="100" value="100"><i>%</i></label></div>
+        </div>
+        <div class="el-section" id="txProcessWrap">
+          <div class="el-sep"></div>
+          <div class="el-title">工艺</div>
+          <div id="txProcessSection">
+            <div id="txProcessList"></div>
+            <button type="button" class="el-process" id="txProcess">+ 添加工艺</button>
+          </div>
+        </div>
+        <div class="tx-quick">
+          <button type="button" id="txDuplicate" title="复制并粘贴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+          <button type="button" id="txLayer" title="层级"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
+          <button type="button" id="txFlip" title="翻转"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7 3 12l5 5M16 7l5 5-5 5"/></svg></button>
+          <button type="button" id="txLock" title="锁定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+          <button type="button" id="txDelete" title="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg></button>
+        </div>
+      </div>
+      <div class="rp-pane" data-pane="group" id="groupPane">
+        <div class="gp-title">组合</div>
+        <div class="gp-bar">
+          <button type="button" class="gp-btn primary" id="gpCombine">组合所选</button>
+          <button type="button" class="gp-btn" id="gpUngroup" hidden>拆分组</button>
+        </div>
+        <div class="gp-tip" id="gpTip"></div>
+        <div id="gpAlignWrap">
+        <div class="gp-sep"></div>
+        <div class="gp-title">对齐方式</div>
+        <div class="gp-align" id="gpAlign">
+          <button type="button" data-gp-align="left" title="左对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 3v18M8 7h12M8 12h8M8 17h11"/></svg></button>
+          <button type="button" data-gp-align="hcenter" title="水平居中"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M6 7h12M8 12h8M7 17h10"/></svg></button>
+          <button type="button" data-gp-align="right" title="右对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 3v18M4 7h12M8 12h8M5 17h11"/></svg></button>
+          <button type="button" data-gp-align="top" title="顶对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h18M7 8v12M12 8v8M17 8v11"/></svg></button>
+          <button type="button" data-gp-align="vcenter" title="垂直居中"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M7 6v12M12 8v8M17 7v10"/></svg></button>
+          <button type="button" data-gp-align="bottom" title="底对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18M7 4v12M12 8v8M17 5v11"/></svg></button>
+        </div>
+        </div>
+        <div class="gp-sep"></div>
+        <div class="gp-title">组结构</div>
+        <div class="gp-tree" id="gpTree"></div>
+      </div>
+      <div class="rp-pane" data-pane="quote" id="quotePane">
+        <div class="qp-head"><span class="qp-title">参考估算</span></div>
+        <div class="qp-card" id="quoteSummaryCard"></div>
+        <button type="button" class="qp-config-btn" id="btnQuoteConfig">报价参数</button>
+      </div>
+    </div>
+    <div class="el-pop" id="elLayerPop" hidden>
+      <button type="button" data-layer="top">移到顶层</button>
+      <button type="button" data-layer="up">上移一层</button>
+      <button type="button" data-layer="down">下移一层</button>
+      <button type="button" data-layer="bottom">移到底层</button>
+    </div>
+    <div class="el-pop" id="elFlipPop" hidden>
+      <button type="button" data-flip="h">水平翻转</button>
+      <button type="button" data-flip="v">垂直翻转</button>
+    </div>
+    <div class="el-pop el-pop-process" id="elProcessPop" hidden>
+      <div class="proc-grid">
+        <button type="button" class="proc-tile proc-clear" data-process="clear">
+          <span class="proc-thumb proc-thumb-clear"></span>
+          <span class="proc-name">清除工艺</span>
+        </button>
+        <button type="button" class="proc-tile" data-process="foil">
+          <span class="proc-check"></span>
+          <span class="proc-thumb proc-thumb-foil"><i class="proc-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7l9-4.5Z"/><path d="M3 7l9 4.5L21 7M12 11.5v10"/></svg></i><b>盒子工坊</b></span>
+          <span class="proc-label"><span class="proc-name">烫印</span><em class="proc-tag">可印刷</em></span>
+        </button>
+        <button type="button" class="proc-tile" data-process="emboss">
+          <span class="proc-check"></span>
+          <span class="proc-thumb proc-thumb-emboss"><i class="proc-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7l9-4.5Z"/><path d="M3 7l9 4.5L21 7M12 11.5v10"/></svg></i><b>盒子工坊</b></span>
+          <span class="proc-label"><span class="proc-name">凹凸</span><em class="proc-tag">可印刷</em></span>
+        </button>
+        <button type="button" class="proc-tile" data-process="uv">
+          <span class="proc-check"></span>
+          <span class="proc-thumb proc-thumb-uv"><i class="proc-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7l9-4.5Z"/><path d="M3 7l9 4.5L21 7M12 11.5v10"/></svg></i><b>盒子工坊</b></span>
+          <span class="proc-label"><span class="proc-name">UV</span><em class="proc-tag">可印刷</em></span>
+        </button>
+      </div>
+    </div>
+    <div class="color-pop cp-dialog" id="cpDialog" hidden>
+      <div class="cp-head"><span>选择颜色</span><button type="button" id="cpdClose" title="关闭">×</button></div>
+      <canvas id="cpdCanvas" width="260" height="150"></canvas>
+      <input type="range" class="cp-hue" id="cpdHue" min="0" max="360" value="0" aria-label="色相">
+      <div class="cpd-controls">
+        <button type="button" class="cpd-pick" id="cpdPick" title="屏幕取色" aria-label="屏幕取色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-4 12-12 3 3L6 21l-4 1Z"/><path d="m16 4 2-2 4 4-2 2"/></svg></button>
+        <span class="cp-preview cpd-preview" id="cpdPreview"></span>
+        <div class="cpd-rgb">
+          <label><input type="number" id="cpdR" min="0" max="255" aria-label="红色"><span>R</span></label>
+          <label><input type="number" id="cpdG" min="0" max="255" aria-label="绿色"><span>G</span></label>
+          <label><input type="number" id="cpdB" min="0" max="255" aria-label="蓝色"><span>B</span></label>
+        </div>
+      </div>
+      <div class="cpd-hex-row"><span class="cp-format">HEX</span><input type="text" id="cpdHex" spellcheck="false" aria-label="十六进制颜色"></div>
+      <div class="cpd-actions"><button type="button" id="cpdCancel">取消</button><button type="button" id="cpdOk" class="primary">确认</button></div>
+    </div>
+    <div class="fi-dialog" id="fontImportDialog" hidden>
+      <div class="fi-head"><span>导入新字体</span><button type="button" id="fiClose" title="关闭">×</button></div>
+      <div class="fi-body">
+        <label class="fi-field"><span>字体文件 <em>必填</em></span>
+          <input type="file" id="fiFont" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf">
+          <span class="fi-file" id="fiFontName">支持 woff2 / woff / ttf / otf，最大 20MB</span>
+        </label>
+        <label class="fi-field"><span>缩略图 <em>选填</em></span>
+          <input type="file" id="fiThumb" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+          <span class="fi-thumb-preview" id="fiThumbPreview" hidden><img id="fiThumbImg" alt="缩略图预览"></span>
+        </label>
+        <label class="fi-field"><span>字体名称 <em>选填</em></span>
+          <input type="text" id="fiName" maxlength="40" placeholder="留空则使用字体文件名">
+        </label>
+      </div>
+      <div class="fi-actions"><button type="button" id="fiCancel">取消</button><button type="button" id="fiOk" class="primary">确认导入</button></div>
+    </div>
+    <script>
+    (function(){
+      var t=document.getElementById("rpTabs");
+      if(!t)return;
+      var CK="bxh_workbench_config";
+      function readCfg(){try{var o=JSON.parse(localStorage.getItem(CK)||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{};}catch(_){return {};}}
+      function saveCfg(k,v){var o=readCfg();o[k]=v;try{localStorage.setItem(CK,JSON.stringify(o));}catch(_){}}
+      function applyTab(k){
+        if(k!=="canvas"&&k!=="asset"&&k!=="element"&&k!=="text"&&k!=="group"&&k!=="quote")k="canvas";
+        var b=t.querySelector('.rp-tab[data-tab="'+k+'"]');
+        if(!b||b.hidden)k="canvas";
+        b=t.querySelector('.rp-tab[data-tab="'+k+'"]');
+        t.querySelectorAll(".rp-tab").forEach(function(x){x.classList.toggle("active",x===b);});
+        document.querySelectorAll(".rp-pane").forEach(function(p){p.classList.toggle("active",p.getAttribute("data-pane")===k);});
+      }
+      t.addEventListener("click",function(e){
+        var b=e.target.closest(".rp-tab"); if(!b||b.hidden)return;
+        var k=b.getAttribute("data-tab");
+        if(k!=="element"&&k!=="text"&&k!=="group"){
+          saveCfg("rpTab",k);
+          if(window.__BOX3D&&window.__BOX3D.deselectFloat)window.__BOX3D.deselectFloat();
+        }
+        applyTab(k);
+      });
+      function hideTab(k,fallback){
+        var b=t.querySelector('.rp-tab[data-tab="'+k+'"]');
+        if(b)b.hidden=true;
+        var act=t.querySelector(".rp-tab.active");
+        if(act&&act.getAttribute("data-tab")===k)applyTab(readCfg()[fallback]||"canvas");
+      }
+      window.__BXH_TABS__={
+        showElement:function(){
+          var b=t.querySelector('.rp-tab[data-tab="element"]');
+          if(b)b.hidden=false;
+          var tb=t.querySelector('.rp-tab[data-tab="text"]');
+          if(tb)tb.hidden=true;
+          var gb=t.querySelector('.rp-tab[data-tab="group"]');
+          if(gb)gb.hidden=true;
+          applyTab("element");
+        },
+        hideElement:function(){hideTab("element","rpTab");},
+        showText:function(){
+          var b=t.querySelector('.rp-tab[data-tab="text"]');
+          if(b)b.hidden=false;
+          var eb=t.querySelector('.rp-tab[data-tab="element"]');
+          if(eb)eb.hidden=true;
+          var gb=t.querySelector('.rp-tab[data-tab="group"]');
+          if(gb)gb.hidden=true;
+          applyTab("text");
+        },
+        hideText:function(){hideTab("text","rpTab");},
+        showGroup:function(){
+          var b=t.querySelector('.rp-tab[data-tab="group"]');
+          if(b)b.hidden=false;
+          ['element','text'].forEach(function(k){var x=t.querySelector('.rp-tab[data-tab="'+k+'"]');if(x)x.hidden=true;});
+          applyTab("group");
+        },
+        hideGroup:function(){hideTab("group","rpTab");},
+        current:function(){var a=t.querySelector(".rp-tab.active");return a?a.getAttribute("data-tab"):"canvas";}
+      };
+      var _c=readCfg();
+      if(_c.rpTab==="font"){saveCfg("rpTab","asset");saveCfg("assetTab","font");_c.rpTab="asset";}
+      applyTab(_c.rpTab);
+    })();
+    </script>
+  </aside>
+</main>
+
+<!-- 尺寸/材质编辑弹窗（iframe 独立编辑页） -->
+<div id="sizeMatMask" class="sm-mask" hidden>
+  <div class="sm-modal">
+    <iframe id="sizeEditFrame" class="sm-iframe" title="盒子工坊-尺寸/材质"></iframe>
+  </div>
+</div>
+<!-- __SIZE_EDIT_TPL__ -->
+
+<!-- 发布在线预览分享引导弹窗 -->
+<div class="share-mask" id="shareMask">
+  <div class="share-modal">
+    <div class="share-h">
+      <div><h2>发布在线预览分享</h2><p>成品台是只读预览页，发布到线上后客户点链接或扫码就能查看</p></div>
+      <button id="btnShareClose" title="关闭">×</button>
+    </div>
+    <div class="share-b">
+      <p class="share-lead">工作台只留给自己改稿，不会对外发布。要生成可分享的成品台，请回到 WorkBuddy 对话，把下面这句话发给它：</p>
+      <div class="share-tip" id="shareTip">帮我生成在线成品台预览页面，并返回分享链接地址和二维码</div>
+      <div class="share-actions">
+        <button class="btn primary" id="btnShareCopy">复制这句话</button>
+        <span class="share-note">WorkBuddy 会发布成品台，并返回在线链接地址 + 地址二维码。</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 派生同系列弹窗（v1.1.0：继承母版版式/主色/组合结构，仅替换款式变量） -->
+<div class="qd-mask" id="deriveMask" hidden>
+  <div class="qd-modal der-modal" role="dialog" aria-label="派生同系列">
+    <div class="qd-head">
+      <div class="qd-head-l"><b>派生同系列</b><span>继承当前设计的版式、主色与组合结构，仅替换款式变量</span></div>
+      <div class="qd-head-r"><button type="button" class="qd-close" id="deriveClose" title="关闭">×</button></div>
+    </div>
+    <div class="der-body">
+      <label class="der-field"><span>款式 / 口味名 <em>*</em></span><input type="text" id="deriveVariant" maxlength="40" placeholder="如：抹茶味、礼盒装、圣诞限定"></label>
+      <label class="der-field"><span>辅助色（可选）</span><span class="der-color"><input type="color" id="deriveAccentPick" value="#2E5B39"><input type="text" id="deriveAccent" maxlength="7" placeholder="#RRGGBB"></span></label>
+      <label class="der-field"><span>新设计标题（可选）</span><input type="text" id="deriveTitle" maxlength="80" placeholder="留空自动使用：当前标题 · 款式名"></label>
+      <p class="der-tip">派生出的设计会存入本地「我的设计」并记住与母版的同系列关联，不会改动当前设计稿。</p>
+      <div class="der-err" id="deriveErr" hidden></div>
+    </div>
+    <div class="qd-foot">
+      <span class="qd-foot-tip" id="deriveMaster">母版：—</span>
+      <button type="button" id="deriveCancel">取消</button>
+      <button type="button" id="deriveOK" class="primary">派生并打开</button>
+    </div>
+  </div>
+</div>
+
+<!-- 预览成品台弹窗（iframe 内嵌当前设计的成品台） -->
+<div class="pv-mask" id="pvMask">
+  <div class="pv-modal">
+    <div class="pv-h"><h2 id="pvName">成品台预览</h2><button id="pvClose" title="关闭">×</button></div>
+    <iframe id="pvFrame" title="成品台预览"></iframe>
+    <div class="pv-f"><a id="pvOpen" href="#" target="_blank" rel="noopener" class="pv-open">在新窗口打开</a></div>
+  </div>
+</div>
+
+<div class="qd-mask" id="quoteCfgMask" hidden>
+  <div class="qc-modal" id="quoteCfgDialog" role="dialog" aria-label="报价配置">
+    <div class="qd-head">
+      <div class="qd-head-l"><b>报价配置</b><span class="qc-ai-tip">这些数据建议直接让 AI 操作，不建议手动修改</span>
+        <button type="button" data-qcfg="aiprompt" class="qd-ai-prompt" title="查看并复制提示词，发给 AI 联网查询最新价格">让 AI 查最新价格</button>
+      </div>
+      <div class="qd-head-r">
+        <button type="button" id="qcClose" class="qd-close" title="关闭" aria-label="关闭">×</button>
+      </div>
+    </div>
+    <div class="qc-body" id="qcForm"></div>
+    <div class="qd-foot qc-foot">
+      <button type="button" data-qcfg="export" title="导出当前价格配置为 JSON 文件">导出配置 JSON</button>
+      <button type="button" data-qcfg="import" title="从 JSON 文件导入价格配置">导入配置 JSON</button>
+      <span class="qd-foot-tip">价格全部来自全局配置，仅作参考估算；精确报价以工厂核价为准。</span>
+      <button type="button" data-qcfg="reset">重置表单</button>
+      <button type="button" data-qcfg="save" class="primary">保存配置</button>
+    </div>
+  </div>
+</div>
+
+<!-- 让 AI 查最新价格：提示词预览与一键复制 -->
+<div class="qd-mask" id="aiPromptMask" hidden>
+  <div class="qd-modal ai-prompt-modal" id="aiPromptDialog" role="dialog" aria-label="让 AI 查最新价格">
+    <div class="qd-head">
+      <div class="qd-head-l"><b>让 AI 查最新价格</b><span class="ai-prompt-tip">把下面的提示词发给 AI，查完价会直接改好上面的价格字段，无需导入导出</span></div>
+      <div class="qd-head-r">
+        <button type="button" id="aiPromptClose" class="qd-close" title="关闭" aria-label="关闭">×</button>
+      </div>
+    </div>
+    <div class="ai-prompt-body">
+      <textarea id="aiPromptText" readonly spellcheck="false" aria-label="发送给 AI 的查价提示词"></textarea>
+    </div>
+    <div class="qd-foot">
+      <span class="qd-foot-tip">提示词含当前配置与字段对照表，每次打开自动刷新</span>
+      <button type="button" id="aiPromptCancel">关闭</button>
+      <button type="button" id="aiPromptCopy" class="primary">一键复制</button>
+    </div>
+  </div>
+</div>
+
+<div class="qd-mask" id="quoteMask" hidden>
+  <div class="qd-modal" id="quoteConfigDialog" role="dialog" aria-label="盒型报价计算器">
+    <div class="qd-head">
+      <div class="qd-head-l"><b>盒型报价计算器</b></div>
+      <div class="qd-head-r">
+        <button type="button" id="qdClose" class="qd-close" title="关闭" aria-label="关闭">×</button>
+      </div>
+    </div>
+    <div class="qd-body">
+      <div class="qd-left">
+        <div class="qd-form" id="qdForm"></div>
+      </div>
+      <div class="qd-result" id="qdResult"></div>
+    </div>
+    <div class="qd-foot">
+      <span class="qd-foot-tip">价格全部来自全局配置，仅作参考估算；精确报价以工厂核价为准。</span>
+      <button type="button" id="qdCancel">重置表单</button>
+      <button type="button" id="qdOk" class="primary">确认使用此配置</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="src/textures.js"></script>
+<script src="src/surfaces.js"></script>
+<!-- __FONT_CATALOG__ -->
+<script src="src/app.js"></script>
+<script src="src/content3d.js"></script>
+
+<!-- ===== 3D 预览：动态加载 Three.js（jsDelivr 主源 / cdnjs 备源） ===== -->
+<script type="module">
+const fb = document.getElementById('c3dFallback');
+
+function boot3D(THREE, OrbitControls){
+  const B = window.__BOX3D, app = B.app;
+  B.THREE = THREE;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const canvas = document.getElementById('cv3d');
+  const card = document.getElementById('card3d');
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  } catch (e) {
+    card.classList.add('no3d'); fb.textContent = '当前环境不支持 WebGL，无法显示 3D 预览（2D 刀版与导出不受影响）。';
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0xbababa, 1);
+  // iOS WebKit 3D 纹理兼容：SVG 先光栅化为 PNG、关闭 mipmap/各向异性、跳过 half-float PMREM
+  const IS_IOS = /iPad|iPhone|iPod/i.test(navigator.userAgent || '')
+    || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    card.classList.add('no3d');
+    fb.textContent = '3D 渲染上下文已丢失（多见于移动设备内存紧张），请刷新页面重试（2D 刀版不受影响）。';
+  }, false);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 50000);
+  camera.up.set(0, 0, 1);
+
+  // Three.js 官方轨道控制器：左键旋转、右键平移、滚轮缩放，支持触屏双指缩放/平移。
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.rotateSpeed = 0.85;
+  controls.zoomSpeed = 0.9;
+  controls.panSpeed = 0.85;
+  controls.screenSpacePanning = true;
+  controls.zoomToCursor = true;
+  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+
+  // 按需渲染：静止 / 编辑 2D 时不跑 WebGL 帧循环，只在相机、折叠、材质或尺寸变化时绘制一帧
+  let renderRaf = 0, inAnimTick = false;
+  function requestRender(){
+    if(inAnimTick || renderRaf) return;
+    renderRaf = requestAnimationFrame(() => {
+      renderRaf = 0;
+      controls.update();
+      renderer.render(scene, camera);
+    });
+  }
+  controls.addEventListener('change', requestRender);
+
+  // 参考产品图布光：较低环境光 + 明确方向主光 + 弱补光，让白卡纸各面明暗分明
+  // 参考产品图布光：中性灰背景 + 明确定向主光 + 弱补光，白卡纸各面明暗分明
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x707070, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 3.4); sun.position.set(1000, -200, 750); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.22); fill.position.set(-620, 380, 260); scene.add(fill);
+
+  // 表面处理：点光源模拟柔光高光，随「光膜 / 哑膜 / 光油」调节强度（无效果时关闭，保持原白卡纸观感）
+  const accentLight = new THREE.PointLight(0xffffff, 0, 0, 0); scene.add(accentLight);
+  const FINISH = {
+    none:    { metalness: 0,    roughness: null, envIntensity: 0,    point: 0 },
+    gloss:   { metalness: 0.18, roughness: 0.26, envIntensity: 0.8,  point: 0.8 },
+    matte:   { metalness: 0.02, roughness: 0.95, envIntensity: 0.15, point: 0.15 },
+    varnish: { metalness: 0.06, roughness: 0.14, envIntensity: 1.15, point: 1.25 }
+  };
+  const curFinish = () => FINISH[app.finish] || FINISH.none;
+  // 程序化摄影棚环境贴图（渐变 + 柔光箱亮带，PMREM 预滤波，离线可用）
+  let envMap = null;
+  try {
+    if(IS_IOS) throw new Error('skip PMREM on iOS');
+    const ec = document.createElement('canvas'); ec.width = 512; ec.height = 256;
+    const eg = ec.getContext('2d');
+    const sky = eg.createLinearGradient(0, 0, 0, 256);
+    sky.addColorStop(0, '#ffffff'); sky.addColorStop(0.42, '#e6e6e6');
+    sky.addColorStop(0.54, '#b8b8b8'); sky.addColorStop(1, '#8a8a8a');
+    eg.fillStyle = sky; eg.fillRect(0, 0, 512, 256);
+    const softbox = (x, y, w, h, alpha) => {
+      const rg = eg.createRadialGradient(x, y, 2, x, y, Math.max(w, h));
+      rg.addColorStop(0, 'rgba(255,255,255,' + alpha + ')');
+      rg.addColorStop(0.45, 'rgba(255,255,255,' + (alpha * 0.6) + ')');
+      rg.addColorStop(1, 'rgba(255,255,255,0)');
+      eg.fillStyle = rg; eg.fillRect(x - w, y - h, w * 2, h * 2);
+    };
+    softbox(130, 58, 105, 68, 1);
+    softbox(370, 72, 82, 56, 0.85);
+    softbox(255, 28, 60, 30, 0.7);
+    const eqTex = new THREE.CanvasTexture(ec);
+    eqTex.mapping = THREE.EquirectangularReflectionMapping;
+    eqTex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    envMap = pmrem.fromEquirectangular(eqTex).texture;
+    eqTex.dispose(); pmrem.dispose();
+  } catch(e) { envMap = null; }
+  function applyFinishToMat(mat){
+    if(!mat || mat._procOverlay) return;   // 工艺覆盖层使用自身独立的金属度/粗糙度/环境贴图参数
+    const f = curFinish();
+    const baseR = mat._paperRoughness != null ? mat._paperRoughness : 0.9;
+    mat.roughness = f.roughness != null ? f.roughness : baseR;
+    mat.metalness = f.metalness;
+    mat.envMap = f.envIntensity > 0 ? envMap : null;
+    mat.envMapIntensity = f.envIntensity;
+    mat.needsUpdate = true;
+  }
+  function applyFinish(){
+    const f = curFinish();
+    applyFinishToMat(faceMat);
+    for(const m of extraMats) applyFinishToMat(m);
+    for(const m of jointArtMats.values()) applyFinishToMat(m);
+    accentLight.intensity = f.point;
+    requestRender();
+  }
+  function placeAccentLight(){
+    const r = Math.max(80, frame.foldR || 300);
+    accentLight.position.set(r * 1.1, -r * 1.3, r * 1.2);
+  }
+
+  // 贴图（已内嵌为 data URL，file:// 本地打开也能正常给 WebGL 使用）
+  const TEXDATA = window.__TEXDATA || {};
+  const texLoader = new THREE.TextureLoader();
+  const texCache = {};
+  const TILE_MM = 150;                // 纸面贴图一格对应约 150mm
+  function safeCanvasTexW(cv, srgb){
+    const t = new THREE.CanvasTexture(cv);
+    if(srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = IS_IOS ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    if(IS_IOS){ t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; }
+    return t;
+  }
+  const svgPngCacheW = Object.create(null);
+  function safeImgW(src){
+    if(!src || !B.getArtImage) return null;
+    const im = B.getArtImage(src);
+    if(!IS_IOS || !im || !/^data:image\/svg\+xml/i.test(String(src))) return im;
+    if(svgPngCacheW[src]){
+      const c = svgPngCacheW[src];
+      return c === 'FAIL' ? null : (c.complete && c.naturalWidth ? c : null);
+    }
+    if(!im.complete || !im.naturalWidth){
+      if(!im.__artPending){
+        im.__artPending = true;
+        im.addEventListener('load', () => { im.__artPending = false; scheduleArtRefresh(true); }, { once:true });
+      }
+      return null;
+    }
+    try {
+      const w = Math.min(1024, Math.max(16, im.naturalWidth || 240));
+      const h = Math.min(1024, Math.max(16, im.naturalHeight || 240));
+      const tc = document.createElement('canvas'); tc.width = w; tc.height = h;
+      tc.getContext('2d').drawImage(im, 0, 0, w, h);
+      const out = new Image();
+      svgPngCacheW[src] = out;
+      out.onload = () => scheduleArtRefresh(true);
+      out.onerror = () => { svgPngCacheW[src] = 'FAIL'; };
+      out.src = tc.toDataURL('image/png');
+    } catch(e) { svgPngCacheW[src] = 'FAIL'; }
+    return null;
+  }
+  let sharedMats = [], extraMats = [], baseArtMats = [], procMats = [], procOverlays = [], faceMat = null, edgeMat = null, curLayerT = 2;
+  let jointArtMats = new Map();     // 折痕圆角用的纯色材质：按颜色复用，刷新/销毁时释放
+
+  function getTex(key, rx, ry){
+    if(!key || !TEXDATA[key]) return null;
+    const id = key + '|' + rx.toFixed(4) + '|' + ry.toFixed(4);
+    if(texCache[id]) return texCache[id];
+    const t = texLoader.load(TEXDATA[key]);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = IS_IOS ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    if(IS_IOS){ t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }
+    t.repeat.set(rx, ry);
+    t.needsUpdate = true;
+    texCache[id] = t;
+    return t;
+  }
+
+  function applyPaperToMat(mat, paper, isEdge, thick, rows){
+    mat._paperRoughness = (paper.roughness != null) ? paper.roughness : 0.9;
+    mat.roughness = mat._paperRoughness;
+    mat.metalness = 0;
+    mat.envMap = null;
+    mat.envMapIntensity = 0;
+    if(!paper.texKey){
+      mat.map = null;                 // 纯色纸面（含自定义颜色）：直接用纸面颜色
+      mat.color.set(paper.fill || '#ffffff');
+    } else {
+      mat.color.set('#ffffff');         // 有贴图时由贴图本身提供颜色
+      if(isEdge && paper.edgeKey){
+        // 瓦楞纸切口：边缘截面贴图按瓦楞层数铺贴——三层一行、五层两行、七层三行
+        const n = Math.max(1, Math.round(rows || 1));
+        const per = Math.max(0.5, thick / n);      // 每层瓦楞对应的板厚
+        mat.map = getTex(paper.edgeKey, 1 / Math.max(2.4, per * 1.75), n / Math.max(0.5, thick));
+      } else {
+        mat.map = getTex(paper.texKey, 1 / TILE_MM, 1 / TILE_MM);
+      }
+    }
+    // 切口侧边不覆膜，仅内外表面应用表面处理
+    if(!isEdge) applyFinishToMat(mat);
+    mat.needsUpdate = true;
+  }
+
+  const group = new THREE.Group(); scene.add(group);
+  let meshes = [];
+  let joints = [];
+  let model = null;
+  const centerOff = { x: 0, y: 0 };
+  const frame = { r: 500, foldR: 500, flatR: 500, foldC: new THREE.Vector3(), flatC: new THREE.Vector3() };
+  const HOME = { theta: -0.95, phi: 0.42 };
+  let anim = null;
+  let pausedP = null;   // 暂停时记住的折叠进度
+  let userZoom = false;              // 用户手动操作过视角后，不再自动调整镜头；双击可复位
+  const viewDir = new THREE.Vector3();
+  const viewTarget = new THREE.Vector3();
+
+  function curPaper(side){ return B.surfacePaper ? B.surfacePaper(side) : (B.PAPERS.find(x => x.id === app.paperId) || B.PAPERS[0]); }
+  function basePaper(){ return B.basePaper ? B.basePaper() : curPaper(); }
+
+  function setPaper(paper){
+    paper = basePaper();   // 基础纸色统一，内外侧的颜色/纹理由各自的全局材质绘制
+    const lineCol = new THREE.Color(B.lineInk ? B.lineInk() : paper.cut);
+    const rows = Math.max(1, app.fluteRows || 1);
+    if(faceMat) applyPaperToMat(faceMat, paper, false, curLayerT, rows);
+    if(edgeMat) applyPaperToMat(edgeMat, paper, true, curLayerT, rows);
+    for(const it of meshes) it.line.material.color.copy(lineCol);
+    if(model) refreshArt();
+    requestRender();
+  }
+
+  function disposeMatList(list){
+    for(const m of list){
+      for(const k of ['map', 'bumpMap', 'metalnessMap', 'roughnessMap', 'clearcoatMap']){
+        if(m[k]) m[k].dispose();
+      }
+      m.dispose();
+    }
+    list.length = 0;
+  }
+  function clearExtraMats(){ disposeMatList(baseArtMats); disposeMatList(procMats); extraMats = []; }
+  function clearBaseArtMats(){ disposeMatList(baseArtMats); extraMats = extraMats.filter(m => procMats.indexOf(m) >= 0); }
+  function clearProcMats(){ disposeMatList(procMats); extraMats = extraMats.filter(m => baseArtMats.indexOf(m) >= 0); }
+  function clearProcOverlays(){
+    for(const ov of procOverlays){
+      group.remove(ov.mesh);
+      ov.mesh.geometry.dispose();
+    }
+    procOverlays = [];
+  }
+
+  function clearJointArtMats(){
+    for(const m of jointArtMats.values()) m.dispose();
+    jointArtMats.clear();
+  }
+
+  // 读取某块面板正面的“代表色”：优先用设置的底色；只传了图片时取图片平均色，让折痕圆角也能顺着图片色调。
+  // 没有任何图案时返回空字符串（圆角保持纸面原色）。
+  const artAvgCache = {};
+  function avgArtColor(src){
+    if(src in artAvgCache) return artAvgCache[src];
+    const im = safeImgW(src);
+    if(!im || !im.complete || !im.naturalWidth) return '';   // 图片未加载完，加载完成后会自动 refreshArt
+    let hex = '';
+    try {
+      const n = 24, cv = document.createElement('canvas'); cv.width = n; cv.height = n;
+      const cg = cv.getContext('2d'); cg.drawImage(im, 0, 0, n, n);
+      const px = cg.getImageData(0, 0, n, n).data;
+      let r = 0, g = 0, b2 = 0, wsum = 0;
+      for(let i = 0; i < px.length; i += 4){
+        const al = px[i + 3] / 255; if(al <= 0.02) continue;
+        r += px[i] * al; g += px[i + 1] * al; b2 += px[i + 2] * al; wsum += al;
+      }
+      if(wsum > 0){
+        hex = '#' + [r, g, b2].map(v => Math.round(v / wsum).toString(16).padStart(2, '0')).join('');
+      }
+    } catch(e) { hex = ''; }
+    artAvgCache[src] = hex;
+    return hex;
+  }
+  function frontArtColor(panelId){
+    if(!B.getDeco || !panelId) return '';
+    const d = B.getDeco(panelId, 'front');
+    if(!d) return '';
+    if(d.color) return d.color;
+    if(d.src) return avgArtColor(d.src);
+    return '';
+  }
+  function jointColorMat(hex){
+    const paper = curPaper();
+    const rough = paper.roughness != null ? paper.roughness : 0.9;
+    const key = hex + '|' + rough;
+    let m = jointArtMats.get(key);
+    if(!m){
+      m = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex), roughness: rough, metalness: 0, side: THREE.DoubleSide });
+      m._paperRoughness = rough;
+      applyFinishToMat(m);
+      jointArtMats.set(key, m);
+    }
+    return m;
+  }
+
+  // 用短指纹代替整段 base64 参与签名比较，避免每次重绘都做 MB 级字符串比对
+  const srcFp = src => src ? (src.length + ':' + src.slice(0, 48) + ':' + src.slice(-32)) : '0';
+  const layerFp = L => [L.key, srcFp(L.src), (+L.cx || 0).toFixed(2), (+L.cy || 0).toFixed(2),
+    (+L.dw || 0).toFixed(2), (+L.dh || 0).toFixed(2), (+L.rot || 0).toFixed(1),
+    L.flipH ? 1 : 0, L.flipV ? 1 : 0, L.opacity != null ? (+L.opacity).toFixed(2) : '1',
+    (L.processes || []).map(p => p.type + (p.variant || '')).join('+')].join('~');
+  function artSignature(){
+    if(!model || !model.bbox) return '';
+    const a = (B.app && B.app.art && B.app.art.byDef && B.app.art.byDef[B.app.defId]) || {};
+    const parts = [model.bbox.w, model.bbox.h, app.paperId];
+    for(const side of ['front', 'back']){
+      const sf = B.curSurface ? B.curSurface(side) : null;
+      const paper = curPaper(side);
+      const fm = a[side] || {};
+      const colors = Object.keys(fm).filter(k => fm[k] && fm[k].color).map(k => k + ':' + fm[k].color).join(',');
+      const layers = (B.floatLayersOf ? B.floatLayersOf(side) : []) || [];
+      parts.push(side + '|' + (sf && sf.mode) + '|' + (paper.fill || '') + '|' + (paper.texKey || '') + '|' + colors + '|' + layers.map(layerFp).join(';'));
+    }
+    return parts.join('#');
+  }
+  function procSignature(){
+    if(!model || !model.bbox) return '';
+    const parts = [model.panels.length, model.bbox.w, model.bbox.h,
+      curPaper('front').roughness, curPaper('back').roughness];
+    for(const side of ['front', 'back']){
+      const ps = ((B.floatLayersOf ? B.floatLayersOf(side) : []) || []).filter(L => L.processes && L.processes.length && L.src);
+      parts.push(side + ':' + ps.map(layerFp).join(';'));
+    }
+    return parts.join('#');
+  }
+  let lastArtSig = '', lastProcSig = '', artBuilt = false, procBuilt = false, artTimer = 0;
+  const silCache = new Map();
+  function scheduleArtRefresh(force){
+    if(artTimer){ clearTimeout(artTimer); artTimer = 0; }
+    if(force === true){ if(model) refreshArt(true); return; }
+    artTimer = setTimeout(() => { artTimer = 0; if(model) refreshArt(); }, 160);
+  }
+  function flushArtRefresh(){
+    if(artTimer){ clearTimeout(artTimer); artTimer = 0; }
+    if(model) refreshArt();
+  }
+
+  // 整张展开图共用一张全局材质：纸底 + 纸纹 + 该面所有浮层元素。
+  // 所有面板与折痕圆角共用同一张贴图，UV 直接按展开图毫米坐标采样，
+  // 圆角处的裁剪与 2D 严格一致，不再有单面 bbox 与 joint 全局 UV 错位的问题。
+  function makeGlobalArtMaterial(side){
+    if(!model || !model.bbox) return null;
+    const layers = (B.floatLayersOf ? B.floatLayersOf(side) : []) || [];
+    const a = (B.app && B.app.art && B.app.art.byDef && B.app.art.byDef[B.app.defId]) || {};
+    const faceMap = a[side] || {};
+    let hasColor = false;
+    for(const pid in faceMap){
+      const d = faceMap[pid];
+      if(d && (d.color || (d.surface && d.surface.mode && d.surface.mode !== 'none'))){ hasColor = true; break; }
+    }
+    const sf = B.curSurface ? B.curSurface(side) : { mode: 'none' };
+    const hasSurface = !!(sf && sf.mode && sf.mode !== 'none');
+    if(!layers.length && !hasColor && !hasSurface) return null;
+    const paper = curPaper(side);
+    const bb = model.bbox;
+    const ppm = clamp(1600 / Math.max(bb.w, bb.h), 1.5, 3.5);
+    const cw = Math.max(16, Math.round(bb.w * ppm)), ch = Math.max(16, Math.round(bb.h * ppm));
+    const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    const g = cv.getContext('2d');
+    g.fillStyle = paper.fill; g.fillRect(0, 0, cw, ch);
+    // 瓦楞 / 牛皮纸表面纹理，按 150mm 一格铺满
+    const texSrc = paper.texKey ? (window.__TEXDATA || {})[paper.texKey] : null;
+    if(texSrc && B.getArtImage){
+      const tim = safeImgW(texSrc);
+      if(tim && tim.complete && tim.naturalWidth){
+        const tile = 150 * ppm;
+        const pat = g.createPattern(tim, 'repeat');
+        if(pat){
+          const sx = tile / tim.naturalWidth, sy = tile / tim.naturalHeight;
+          g.save(); g.scale(sx, sy); g.fillStyle = pat;
+          g.fillRect(0, 0, cw / sx, ch / sy);
+          g.restore();
+        }
+      } else if(!tim.__artPending){
+        tim.__artPending = true;
+        tim.addEventListener('load', () => { tim.__artPending = false; if(app.hooks3D.refreshArt) app.hooks3D.refreshArt(true); }, { once: true });
+      }
+    }
+    // 全局贴图直接按展开图毫米坐标绘制，元素与面板共用同一套坐标，
+    // 从任意角度观看 3D 时素材都固定在所贴的面板上，不会相对面板镜像错位
+    const X = x => (x - bb.x0) * ppm;
+    const Y = y => (y - bb.y0) * ppm;
+    // 面板纯色底色 + 单面独立纹理（与 2D / PDF / 成品台同源）
+    for(const p of model.panels){
+      const d = faceMap[p.id];
+      if(!d || (!d.color && !(d.surface && d.surface.mode && d.surface.mode !== 'none'))) continue;
+      g.save();
+      g.beginPath();
+      p.pts.forEach((q, i) => { const x = X(q[0]), y = Y(q[1]); if(i) g.lineTo(x, y); else g.moveTo(x, y); });
+      g.closePath();
+      if(d.color){ g.fillStyle = d.color; g.fill(); }
+      const fs = d.surface;
+      if(fs && (fs.mode === 'texture' || fs.mode === 'image')){
+        g.clip();
+        const tsrc = (window.BoxSurfaces && window.BoxSurfaces.surfaceTileSrc)
+          ? window.BoxSurfaces.surfaceTileSrc(fs)
+          : (fs.dataSrc || (window.__TEXDATA || {})['surface_' + fs.texture]);
+        const tim = tsrc ? safeImgW(tsrc) : null;
+        if(tim && tim.complete && tim.naturalWidth){
+          const tile = 150 * ppm;
+          const pat = g.createPattern(tim, 'repeat');
+          if(pat){
+            g.save(); g.scale(tile / tim.naturalWidth, tile / tim.naturalHeight);
+            g.fillStyle = pat;
+            g.fillRect(0, 0, cw * tim.naturalWidth / tile + tile, ch * tim.naturalHeight / tile + tile);
+            g.restore();
+          }
+        } else if(tim && !tim.__artPending){
+          tim.__artPending = true;
+          tim.addEventListener('load', () => { tim.__artPending = false; if(app.hooks3D.refreshArt) app.hooks3D.refreshArt(true); }, { once: true });
+        }
+      }
+      g.restore();
+    }
+    // 浮层元素：按 z 顺序画在整张展开图上，随 3D 面折叠、被面裁剪与遮挡
+    // 工艺元素在这里只画纯色（与刀版图一致），真实金属/凹凸/UV 由上面的独立工艺覆盖层实现
+    for(const L of layers){
+      if(!L.src || !B.getArtImage) continue;
+      const im = safeImgW(L.src);
+      if(im && im.complete && im.naturalWidth){
+        g.save();
+        g.globalAlpha = L.opacity != null ? L.opacity : 1;
+        g.translate(X(L.cx), Y(L.cy));
+        // 3D 整体 group 做了 scale(-1,1,1)，内表面（back）贴图从背面观察会再左右镜像一次；
+        // 仅内侧文字预先水平翻转并取反旋转，抵消该镜像，保证 3D 内侧文字与 2D 内侧一样正向可读
+        const textComp = side === 'back' && !!L.isText;
+        g.rotate(((textComp ? -(L.rot || 0) : (L.rot || 0)) * Math.PI) / 180);
+        const fx = (L.flipH ? -1 : 1) * (textComp ? -1 : 1);
+        g.scale(fx, L.flipV ? -1 : 1);
+        g.drawImage(im, -L.dw * ppm / 2, -L.dh * ppm / 2, L.dw * ppm, L.dh * ppm);
+        g.restore();
+      } else if(im && !im.__artPending){
+        im.__artPending = true;
+        im.addEventListener('load', () => { im.__artPending = false; if(app.hooks3D.refreshArt) app.hooks3D.refreshArt(true); }, { once: true });
+      }
+    }
+    const tex = safeCanvasTexW(cv, true);
+    tex.anisotropy = IS_IOS ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    // 内外表面 UV 均按展开图全局毫米坐标直接采样，贴图与 2D 刀版坐标一致
+    tex.repeat.set(1 / bb.w, 1 / bb.h);
+    tex.offset.set(-bb.x0 / bb.w, bb.y1 / bb.h);
+    tex.needsUpdate = true;
+    const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, map: tex, roughness: paper.roughness != null ? paper.roughness : 0.9, metalness: 0 });
+    mat._paperRoughness = paper.roughness != null ? paper.roughness : 0.9;
+    applyFinishToMat(mat);
+    extraMats.push(mat); baseArtMats.push(mat);
+    return mat;
+  }
+
+  // 工艺覆盖层：与底层纸面贴图共用同一套全局展开图坐标与 UV 变换，
+  // 逐面板裁剪后叠加真实 PBR 材质（金属度/粗糙度/清漆/凹凸/环境贴图），不再烘焙假高光。
+  function drawArtFloat3d(g, L, im, ppm, bb, side){
+    const X = x => (x - bb.x0) * ppm, Y = y => (y - bb.y0) * ppm;
+    const textComp = side === 'back' && !!L.isText;
+    g.save();
+    g.globalAlpha = L.opacity != null ? L.opacity : 1;
+    g.translate(X(L.cx), Y(L.cy));
+    g.rotate(((textComp ? -(L.rot || 0) : (L.rot || 0)) * Math.PI) / 180);
+    const fx = (L.flipH ? -1 : 1) * (textComp ? -1 : 1);
+    g.scale(fx, L.flipV ? -1 : 1);
+    g.drawImage(im, -L.dw * ppm / 2, -L.dh * ppm / 2, L.dw * ppm, L.dh * ppm);
+    g.restore();
+  }
+  function procSilhouette(im, w, h, fill){
+    const key = srcFp(im.src) + '|' + w + '|' + h + '|' + fill;
+    const cached = silCache.get(key);
+    if(cached) return cached;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    x.drawImage(im, 0, 0, w, h);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = fill; x.fillRect(0, 0, w, h);
+    if(silCache.size > 24) silCache.delete(silCache.keys().next().value);
+    silCache.set(key, c);
+    return c;
+  }
+  function procClipPanel(g, p, holes, ppm, bb){
+    const X = x => (x - bb.x0) * ppm, Y = y => (y - bb.y0) * ppm;
+    g.save();
+    g.globalCompositeOperation = 'destination-in';
+    g.beginPath();
+    p.pts.forEach((q, i) => { const x = X(q[0]), y = Y(q[1]); if(i) g.lineTo(x, y); else g.moveTo(x, y); });
+    g.closePath();
+    for(const h of (holes || [])){
+      h.pts.forEach((q, i) => { const x = X(q[0]), y = Y(q[1]); if(i) g.lineTo(x, y); else g.moveTo(x, y); });
+      g.closePath();
+    }
+    g.fillStyle = '#ffffff';
+    g.fill('evenodd');
+    g.restore();
+  }
+  function procPanelFaceGeo(p, holes, z){
+    const cArr = p.pts3.map(q => new THREE.Vector2(q[0], q[1]));
+    if(THREE.ShapeUtils.isClockWise(cArr)) cArr.reverse();
+    const hArr = (holes || []).map(hv => {
+      const a = hv.pts.map(q => new THREE.Vector2(q[0], -q[1]));
+      if(!THREE.ShapeUtils.isClockWise(a)) a.reverse();
+      return a;
+    });
+    const tris = THREE.ShapeUtils.triangulateShape(cArr, hArr);
+    const allV = cArr.slice(); hArr.forEach(h => h.forEach(v => allV.push(v)));
+    let sgn = 0;
+    for(const t of tris){ const A = allV[t[0]], Bq = allV[t[1]], Cc = allV[t[2]]; sgn += (Bq.x - A.x) * (Cc.y - A.y) - (Cc.x - A.x) * (Bq.y - A.y); }
+    const pos = [], uvs = [];
+    const put = (A, Bq, Cc) => {
+      pos.push(A.x, A.y, z, Bq.x, Bq.y, z, Cc.x, Cc.y, z);
+      uvs.push(A.x, A.y, Bq.x, Bq.y, Cc.x, Cc.y);
+    };
+    for(const t of tris){
+      if(sgn >= 0) put(allV[t[0]], allV[t[1]], allV[t[2]]);
+      else put(allV[t[0]], allV[t[2]], allV[t[1]]);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function makeProcOverlays(force){
+    if(!model || !model.bbox || !B.floatLayersOf || !B.getArtImage) return;
+    const psig = procSignature();
+    if(force !== true && procBuilt && psig === lastProcSig) return;
+    lastProcSig = psig; procBuilt = true;
+    clearProcOverlays(); clearProcMats();
+    const bb = model.bbox;
+    // 覆盖层与底层共用展开图坐标，用 1024px 级别足以承载凹凸/金属/清漆细节，显著降低每面板 5 张贴图的内存与绘制耗时
+    const ppm = Math.min(clamp(1600 / Math.max(bb.w, bb.h), 1.5, 3.5), 1024 / Math.max(bb.w, bb.h));
+    const cw = Math.max(16, Math.round(bb.w * ppm)), ch = Math.max(16, Math.round(bb.h * ppm));
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const holeOf = (p) => (model.holes || []).filter(h => {
+      for(const q of h.pts){ if(!pointInPoly(q[0], -q[1], p.pts3)) return false; }
+      return true;
+    });
+    const mkCanvas = (bg) => {
+      const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      const g = cv.getContext('2d');
+      if(bg){ g.fillStyle = bg; g.fillRect(0, 0, cw, ch); }
+      return [cv, g];
+    };
+    const mkTex = (cv, srgb) => {
+      const t = safeCanvasTexW(cv, srgb);
+      t.anisotropy = IS_IOS ? 1 : maxAniso;
+      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+      t.repeat.set(1 / bb.w, 1 / bb.h);
+      t.offset.set(-bb.x0 / bb.w, bb.y1 / bb.h);
+      return t;
+    };
+    for(const side of ['front', 'back']){
+      const all = B.floatLayersOf(side) || [];
+      const procLayers = [];
+      let pending = false;
+      for(const L of all){
+        if(!L.processes || !L.processes.length || !L.src) continue;
+        const im = safeImgW(L.src);
+        if(!im || !im.complete || !im.naturalWidth){
+          if(im && !im.__artPending){
+            im.__artPending = true;
+            im.addEventListener('load', () => {
+              im.__artPending = false;
+              if(app.hooks3D.refreshArt) app.hooks3D.refreshArt(true);
+            }, { once: true });
+          }
+          pending = true;
+          continue;
+        }
+        procLayers.push({ L, im });
+      }
+      if(!procLayers.length) continue;
+      const paper = curPaper(side);
+      const baseR = paper.roughness != null ? paper.roughness : 0.9;
+      const rv = Math.max(0, Math.min(255, Math.round(baseR * 255)));
+      for(let pIdx = 0; pIdx < model.panels.length; pIdx++){
+        const p = model.panels[pIdx];
+        const holes = holeOf(p);
+        const [albedo, ag] = mkCanvas(null);
+        const [metal, mg] = mkCanvas('#000000');
+        const [rough, rg] = mkCanvas('rgb(' + rv + ',' + rv + ',' + rv + ')');
+        const [bump, bg] = mkCanvas('#808080');
+        const [coat, cg] = mkCanvas('#000000');
+        let any = false;
+        for(const { L, im } of procLayers){
+          // 元素像素落在当前面板内才叠加（含跨折痕的自然裁切）
+          if(!pointInPoly(L.cx, -L.cy, p.pts3)) continue;
+          any = true;
+          drawArtFloat3d(ag, L, im, ppm, bb, side);
+          for(const pr of L.processes){
+            if(!pr) continue;
+            if(pr.type === 'foil'){
+              mg.save(); mg.globalAlpha = L.opacity != null ? L.opacity : 1;
+              drawArtFloat3d(mg, L, procSilhouette(im, im.naturalWidth, im.naturalHeight, '#ffffff'), ppm, bb, side);
+              mg.restore();
+              rg.save(); rg.globalAlpha = L.opacity != null ? L.opacity : 1;
+              drawArtFloat3d(rg, L, procSilhouette(im, im.naturalWidth, im.naturalHeight, '#262626'), ppm, bb, side);
+              rg.restore();
+              cg.save(); cg.globalAlpha = L.opacity != null ? L.opacity : 1;
+              drawArtFloat3d(cg, L, procSilhouette(im, im.naturalWidth, im.naturalHeight, '#595959'), ppm, bb, side);
+              cg.restore();
+            } else if(pr.type === 'uv'){
+              rg.save(); rg.globalAlpha = L.opacity != null ? L.opacity : 1;
+              drawArtFloat3d(rg, L, procSilhouette(im, im.naturalWidth, im.naturalHeight, '#141414'), ppm, bb, side);
+              rg.restore();
+              cg.save(); cg.globalAlpha = L.opacity != null ? L.opacity : 1;
+              drawArtFloat3d(cg, L, procSilhouette(im, im.naturalWidth, im.naturalHeight, '#ffffff'), ppm, bb, side);
+              cg.restore();
+            } else if(pr.type === 'emboss'){
+              const convex = pr.variant !== 'concave';
+              bg.save(); bg.globalAlpha = L.opacity != null ? L.opacity : 1;
+              drawArtFloat3d(bg, L, procSilhouette(im, im.naturalWidth, im.naturalHeight, convex ? '#ffffff' : '#000000'), ppm, bb, side);
+              bg.restore();
+            }
+          }
+        }
+        if(!any) continue;
+        for(const g of [ag, mg, rg, bg, cg]) procClipPanel(g, p, holes, ppm, bb, side);
+        const mat = new THREE.MeshPhysicalMaterial({
+          map: mkTex(albedo, true),
+          metalnessMap: mkTex(metal, false), metalness: 0.86,
+          roughnessMap: mkTex(rough, false), roughness: 1,
+          bumpMap: mkTex(bump, false), bumpScale: 0.9,
+          clearcoatMap: mkTex(coat, false), clearcoat: 1, clearcoatRoughness: 0.05,
+          transparent: true, alphaTest: 0.02, depthWrite: false, side: THREE.DoubleSide,
+          polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+        });
+        mat.envMap = envMap;
+        mat.envMapIntensity = 1.2;
+        mat._procOverlay = true;
+        extraMats.push(mat); procMats.push(mat);
+        const panelOffset = -(pIdx - (model.panels.length - 1) / 2) * 0.012;
+        const lift = 0.04;
+        const z = side === 'front' ? (-curLayerT + panelOffset - lift) : (panelOffset + lift);
+        const mesh = new THREE.Mesh(procPanelFaceGeo(p, holes, z), mat);
+        mesh.renderOrder = 3;
+        mesh.matrixAutoUpdate = false; mesh.frustumCulled = false;
+        group.add(mesh);
+        procOverlays.push({ mesh, panelId: p.id });
+      }
+    }
+    const mats = B.computeMatrices(model, app.foldP, THREE);
+    for(const ov of procOverlays){
+      const M = mats[ov.panelId];
+      if(M){ ov.mesh.matrix.copy(M); ov.mesh.matrixWorldNeedsUpdate = true; }
+    }
+  }
+
+  function refreshArt(force){
+    if(!model || !model.bbox) return;
+    const sig = artSignature();
+    if(force !== true && artBuilt && sig === lastArtSig){ requestRender(); return; }
+    lastArtSig = sig; artBuilt = true;
+    clearBaseArtMats();
+    clearJointArtMats();
+    // 所有面板与折痕圆角共用同一张展开图全局材质，UV 按毫米坐标采样，角部裁剪无缝对齐
+    const artMat = {
+      back: makeGlobalArtMaterial('back'),
+      front: makeGlobalArtMaterial('front')
+    };
+    const matsOf = () => artMat;
+    for(const it of meshes){
+      const v = matsOf(it.id);
+      it.mesh.material = [v.back || faceMat, v.front || faceMat, edgeMat];
+    }
+    for(const jt of joints){
+      const pa = matsOf(jt.parent), pb = jt.child ? matsOf(jt.child) : null;
+      const ma = pa.front, mb = pb ? pb.front : null;
+      if(ma && mb){
+        jt.mesh.material = [ma, mb];
+      } else if(ma || mb){
+        const m = ma || mb;
+        jt.mesh.material = [m, m];
+      } else {
+        // 无贴图：按面色的纯色回退，两侧不同色时分半
+        const ca = frontArtColor(jt.parent);
+        const cb = jt.child ? frontArtColor(jt.child) : '';
+        if(ca && cb && ca.toLowerCase() !== cb.toLowerCase()){
+          jt.mesh.material = [jointColorMat(ca), jointColorMat(cb)];
+        } else if(ca || cb){
+          const m = jointColorMat(ca || cb);
+          jt.mesh.material = [m, m];
+        } else {
+          jt.mesh.material = [faceMat, faceMat];
+        }
+      }
+    }
+    makeProcOverlays(force);
+    requestRender();
+  }
+
+  function disposeMeshes(){
+    lastArtSig = ''; lastProcSig = ''; artBuilt = false; procBuilt = false;
+    clearProcOverlays();
+    clearExtraMats();
+    clearJointArtMats();
+    for(const it of meshes){
+      group.remove(it.mesh); group.remove(it.line);
+      it.mesh.geometry.dispose();
+      it.line.geometry.dispose(); it.line.material.dispose();
+    }
+    for(const jt of joints){
+      group.remove(jt.mesh);
+      jt.mesh.geometry.dispose();
+    }
+    for(const m of sharedMats) m.dispose();
+    sharedMats = []; faceMat = null; edgeMat = null;
+    extraMats = [];
+    meshes = [];
+    joints = [];
+  }
+
+  // 点是否在多边形内（用于判断开窗 / 冲孔是否整孔落在某块面板里）
+  function pointInPoly(x, y, pts){
+    let inside = false;
+    for(let i = 0, j = pts.length - 1; i < pts.length; j = i++){
+      const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+      if(((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+
+  const SEG = 16;
+  // UV 用父/子面板折痕边缘的全局展开坐标，让贴图包过圆角：
+  //   group 0（i<=SEG/2，靠父面）采父面贴图，group 1（靠子面）采子面贴图；
+  //   根部偏移 0（贴着折痕线），弧顶偏移 span（向各自面内延展，看到图案渐变）。
+  function makeSectorGeo(len, R, A, Bq, dP, dC, span){
+    const idx = [];
+    for(let i = 0; i < SEG; i++){
+      const a = 2 * i, bq = 2 * i + 1, c2 = 2 * (i + 1), d2 = 2 * (i + 1) + 1;
+      idx.push(a, bq, d2, a, d2, c2);
+      idx.push(2 * SEG + 2, a, c2);
+      idx.push(2 * SEG + 3, d2, bq);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((2 * SEG + 4) * 3), 3));
+    const uv = new Float32Array((2 * SEG + 4) * 2);
+    const put = (k, base, dir, t) => {
+      uv[k * 2] = base[0] + dir[0] * t; uv[k * 2 + 1] = base[1] + dir[1] * t;
+    };
+    const baseA = [A.x, A.y], baseB = [Bq.x, Bq.y];
+    for(let i = 0; i <= SEG; i++){
+      const inParent = i <= SEG / 2;
+      const dir = inParent ? dP : dC;
+      const t = (inParent ? (i / (SEG / 2)) : ((SEG - i) / (SEG / 2))) * span;
+      put(2 * i, baseA, dir, t); put(2 * i + 1, baseB, dir, t);
+    }
+    put(2 * SEG + 2, baseA, dP, 0); put(2 * SEG + 3, baseB, dP, 0);
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    // 外侧圆角分成前后两半：0=靠近主板（折痕父面）的一半，1=靠近折过去那一面（子面）的一半。
+    // 每段 12 个索引（2 个弧面三角 + 2 个端盖三角），SEG 为偶数可正好对半分。
+    const halfStart = (SEG / 2) * 12;
+    g.addGroup(0, halfStart, 0);
+    g.addGroup(halfStart, idx.length - halfStart, 1);
+    return g;
+  }
+  function updateSector(jt, ang){
+    const arr = jt.geo.attributes.position.array;
+    const A = jt.A, Bq = jt.Bq, k = jt.axis, R = jt.R;
+    const kxr = new THREE.Vector3().crossVectors(k, new THREE.Vector3(0, 0, -1)); // 初始外表面方向绕折痕旋转
+    for(let i = 0; i <= SEG; i++){
+      const th = ang * i / SEG;
+      const co = Math.cos(th), si = Math.sin(th);
+      const rx = kxr.x * si * R;
+      const ry = kxr.y * si * R;
+      const rz = -co * R;
+      const oa = i * 6, ob = oa + 3;
+      arr[oa] = A.x + rx; arr[oa + 1] = A.y + ry; arr[oa + 2] = A.z + rz;
+      arr[ob] = Bq.x + rx; arr[ob + 1] = Bq.y + ry; arr[ob + 2] = Bq.z + rz;
+    }
+    const oa = (2 * SEG + 2) * 3, ob = oa + 3;
+    arr[oa] = A.x; arr[oa + 1] = A.y; arr[oa + 2] = A.z;
+    arr[ob] = Bq.x; arr[ob + 1] = Bq.y; arr[ob + 2] = Bq.z;
+    jt.geo.attributes.position.needsUpdate = true;
+    jt.geo.computeVertexNormals();
+  }
+
+  function rebuild(m){
+    model = m;
+    disposeMeshes();
+    const paper = basePaper();
+    const lineCol = new THREE.Color(B.lineInk ? B.lineInk() : paper.cut);
+    // 3D 盒体整体沿 X 镜像，使从外侧(-z)看展开图与 2D「外侧」同向、
+    // 从内侧(+z)看与 2D「内侧」同向，素材始终贴在对应面板上
+    centerOff.x = (m.bbox.x0 + m.bbox.x1) / 2;
+    centerOff.y = (m.bbox.y0 + m.bbox.y1) / 2;
+    group.position.set(centerOff.x, centerOff.y, 0);
+    group.scale.set(-1, 1, 1);
+
+    // 纸厚：每块面板以折痕（纸板内角）为轴，向纸面外侧（-z）加厚成板材。
+      // 折叠 90° 后，相邻两块板的内表面在折痕处相交，外表面之间由半径≈纸厚的四分之一圆柱过渡。
+    const layerT = Math.max(0.05, (m.vals && isFinite(m.vals.t)) ? (+m.vals.t) : 0.5);
+    function slabGeo(contour, holeLists, d){
+      const cArr = contour.map(v => new THREE.Vector2(v.x, v.y));
+      if(THREE.ShapeUtils.isClockWise(cArr)) cArr.reverse();                 // 外轮廓统一逆时针
+      const hArr = holeLists.map(hv => {
+        const a = hv.map(v => new THREE.Vector2(v.x, v.y));
+        if(!THREE.ShapeUtils.isClockWise(a)) a.reverse();                    // 孔统一顺时针
+        return a;
+      });
+      const tris = THREE.ShapeUtils.triangulateShape(cArr, hArr);
+      const allV = cArr.slice(); hArr.forEach(h => h.forEach(v => allV.push(v)));
+      let sgn = 0;
+      for(const t of tris){ const A = allV[t[0]], Bq = allV[t[1]], Cc = allV[t[2]]; sgn += (Bq.x - A.x) * (Cc.y - A.y) - (Cc.x - A.x) * (Bq.y - A.y); }
+      const pos = [], uvs = [];
+      // 板材向纸面外侧（-z）加厚：折痕轴心落在内表面 z=0，外表面在 z=-d；
+      // 折弯时外侧圆角以折痕为圆心、半径≈纸厚，刚好把两块板的厚度包住。
+      const zT = 0, zB = -d;
+      const put = (A, Bq, Cc, z) => {
+        pos.push(A.x, A.y, z, Bq.x, Bq.y, z, Cc.x, Cc.y, z);
+        uvs.push(A.x, A.y, Bq.x, Bq.y, Cc.x, Cc.y);        // 大面按实际毫米数铺贴图
+      };
+      for(const t of tris){
+        if(sgn >= 0) put(allV[t[0]], allV[t[1]], allV[t[2]], zT);
+        else put(allV[t[0]], allV[t[2]], allV[t[1]], zT);
+      }
+      const nTop = pos.length / 3;          // z=0 面：折成盒子后是内表面（背面）
+      for(const t of tris){
+        if(sgn >= 0) put(allV[t[0]], allV[t[2]], allV[t[1]], zB);
+        else put(allV[t[0]], allV[t[1]], allV[t[2]], zB);
+      }
+      const nBottom = pos.length / 3 - nTop; // z=-d 面：折成盒子后是外表面（正面）
+      const addSide = arr => {
+        let s = 0;
+        for(let i = 0; i < arr.length; i++){
+          const a = arr[i], b = arr[(i + 1) % arr.length];
+          const L = a.distanceTo(b);
+          // 侧面 UV：u 沿切口长度（毫米），v 沿板厚 0→d（毫米）
+          const va = 0, vb = d;
+          pos.push(a.x, a.y, zT, a.x, a.y, zB, b.x, b.y, zB,  a.x, a.y, zT, b.x, b.y, zB, b.x, b.y, zT);
+          uvs.push(s, va + d, s, va, s + L, va,  s, va + d, s + L, va, s + L, va + d);
+          s += L;
+        }
+      };
+      addSide(cArr); hArr.forEach(addSide);
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      g.computeVertexNormals();
+      // 材质分组：0=内表面（背面），1=外表面（正面），2=切口侧边（瓦楞纸边缘贴图）
+      const totalTris = pos.length / 3;
+      g.addGroup(0, nTop, 0);
+      g.addGroup(nTop, nBottom, 1);
+      g.addGroup(nTop + nBottom, totalTris - nTop - nBottom, 2);
+      return g;
+    }
+    curLayerT = layerT;
+    faceMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
+    edgeMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
+    const rows = Math.max(1, app.fluteRows || 1);
+    applyPaperToMat(faceMat, paper, false, layerT, rows);
+    applyPaperToMat(edgeMat, paper, true, layerT, rows);
+    sharedMats = [faceMat, edgeMat];
+
+    m.panels.forEach((p, idx) => {
+      // 整孔落在本面板内的开窗 / 冲孔（如开窗盒的展示窗、提手孔、抽纸口、吊挂孔），从面板网格里挖掉。
+      // 直接用原始顶点做三角剖分再拉伸，不走 THREE.Shape 的曲线细分，孔边界稳定。
+      const holeVs = [];
+      if(m.holes && m.holes.length){
+        for(const h of m.holes){
+          let allIn = h.pts.length >= 3;
+          for(const q of h.pts){ if(!pointInPoly(q[0], -q[1], p.pts3)){ allIn = false; break; } }
+          if(!allIn) continue;
+          holeVs.push(h.pts.map(q => new THREE.Vector2(q[0], -q[1])));
+        }
+      }
+      const geo = slabGeo(p.pts3.map(q => new THREE.Vector2(q[0], q[1])), holeVs, layerT);
+      // 每块面板沿自身法线错开极细的一层（相邻层差 0.012mm）：避免叠层/相邻面完全共面闪烁，又不会鼓起或露出缝隙。
+      // 符号按面板序号反向：外侧护墙往外让一点、内侧小翼往里让一点，折拢后互不穿插。
+      geo.translate(0, 0, -(idx - (m.panels.length - 1) / 2) * 0.012);
+      // 面板材质：[内表面(背面), 外表面(正面), 切口侧边]；有图案的面板会在 refreshArt 里换成各自贴图
+      const mesh = new THREE.Mesh(geo, [faceMat, faceMat, edgeMat]);
+      mesh.matrixAutoUpdate = false; mesh.frustumCulled = false;
+      // 面板细描边在折叠后容易和板面深度打架，3D 预览里不再叠加；2D 刀版的线条保持原样。
+      const edgeGeo = new THREE.EdgesGeometry(geo, 25);
+      const line = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: lineCol, transparent: true, opacity: 0 }));
+      line.visible = false;
+      line.matrixAutoUpdate = false; line.frustumCulled = false;
+      group.add(mesh);
+      meshes.push({ id: p.id, mesh, line });
+    });
+
+    // 每一条折痕生成一根独立的旋转轴。轴心落在纸板内折角（局部 z=0），
+    // 轴半径 ≈ 纸厚；轴只画折弯外侧的那一块扇形圆柱（折到 90° 时正好是四分之一圆柱），
+    // 像真实纸板一样把两块板的厚度圆滑包住。全部展开时折角为 0，扇形自动收成零、不凸起。
+    // 轴半径比纸厚只多 0.1mm：稍微探出表面一丁点，盖住折边接缝，避免圆角面和纸板外表面重合穿模。
+    const jointR = Math.max(0.5, layerT + 0.1);
+    for(const c of m.creases){
+      const ch = m.byId[c.b], h = ch && ch.hinge;
+      if(!h) continue;
+      const A = new THREE.Vector3(c.x1, -c.y1, 0);
+      const Bq = new THREE.Vector3(c.x2, -c.y2, 0);
+      const axis = Bq.clone().sub(A);
+      const len = axis.length();
+      if(len < 1e-3) continue;
+      axis.normalize();
+      // 折痕线中点 → 父/子面中心的单位方向，作为圆角 UV 的采样延展方向
+      const mid = { x: (A.x + Bq.x) / 2, y: (A.y + Bq.y) / 2 };
+      const panelCenter = (id) => {
+        const p = m.byId[id]; if(!p || !p.pts3 || !p.pts3.length) return mid;
+        let x = 0, y = 0; for(const q of p.pts3){ x += q[0]; y += q[1]; }
+        return { x: x / p.pts3.length, y: y / p.pts3.length };
+      };
+      const inward = (id) => {
+        const ctr = panelCenter(id);
+        let dx = ctr.x - mid.x, dy = ctr.y - mid.y;
+        const L = Math.hypot(dx, dy) || 1;
+        return [dx / L, dy / L];
+      };
+      const dP = inward(c.a), dC = inward(c.b);
+      const span = Math.max(0.8, jointR * 0.5);
+      const geo = makeSectorGeo(len, jointR, A, Bq, dP, dC, span);
+      const mesh = new THREE.Mesh(geo, [faceMat, faceMat]);
+      mesh.matrixAutoUpdate = false; mesh.frustumCulled = false;
+      mesh.visible = false;
+      group.add(mesh);
+      joints.push({
+        parent: c.a, child: c.b, mesh, geo, A, Bq, axis, R: jointR,
+        sign: h.sign, deg: h.deg, depth: ch.depth || 0
+      });
+    }
+    refreshArt();
+
+    // 以合拢状态计算包围盒用于取景
+    const mats = B.computeMatrices(m, 1, THREE);
+    const min = new THREE.Vector3(1e9, 1e9, 1e9), max = new THREE.Vector3(-1e9, -1e9, -1e9);
+    const v = new THREE.Vector3();
+    for(const p of m.panels){
+      const M = mats[p.id]; if(!M) continue;
+      for(const q of p.pts3){ v.set(q[0], q[1], 0).applyMatrix4(M); min.min(v); max.max(v); }
+    }
+    const c = min.clone().add(max).multiplyScalar(0.5);
+    const size = max.clone().sub(min);
+    const diag = Math.max(60, Math.sqrt(size.x * size.x + size.y * size.y + size.z * size.z));
+    frame.r = diag; frame.foldR = diag;
+    const cx = centerOff.x - c.x, cy = c.y + centerOff.y;
+    frame.foldC.set(cx, cy, c.z * 0.85);
+
+    // 平铺状态（p=0）的包围盒：展开时自动拉远镜头，保证整张刀版都在画面内
+    const mats0 = B.computeMatrices(m, 0, THREE);
+    const min0 = new THREE.Vector3(1e9, 1e9, 1e9), max0 = new THREE.Vector3(-1e9, -1e9, -1e9);
+    for(const p of m.panels){
+      const M = mats0[p.id]; if(!M) continue;
+      for(const q of p.pts3){ v.set(q[0], q[1], 0).applyMatrix4(M); min0.min(v); max0.max(v); }
+    }
+    const c0 = min0.clone().add(max0).multiplyScalar(0.5);
+    const s0 = max0.clone().sub(min0);
+    frame.flatR = Math.max(60, Math.sqrt(s0.x * s0.x + s0.y * s0.y + s0.z * s0.z));
+    frame.flatC.set(centerOff.x - c0.x, c0.y + centerOff.y, c0.z);
+    placeAccentLight();
+    applyFinish();
+
+    userZoom = false;
+    applyView(app.foldP, true);
+    setFold(app.foldP);
+  }
+
+  function fitDist(r){
+    const fovV = camera.fov * Math.PI / 180;
+    const fovH = 2 * Math.atan(Math.tan(fovV / 2) * Math.max(0.25, camera.aspect || 1));
+    const half = Math.min(fovV, fovH) / 2;
+    return (r * 0.5 / Math.sin(half)) * 1.06;
+  }
+  function autoDist(){ return fitDist(frame.foldR); }
+  function moveCamera(target, dist, resetAngle){
+    if(resetAngle){
+      const cp = Math.cos(HOME.phi), sp = Math.sin(HOME.phi);
+      camera.position.set(
+        target.x + dist * cp * Math.cos(HOME.theta),
+        target.y + dist * cp * Math.sin(HOME.theta),
+        target.z + dist * sp
+      );
+    } else {
+      viewDir.copy(camera.position).sub(controls.target);
+      const len = viewDir.length();
+      if(len < 1e-4 || !isFinite(len)){
+        viewDir.set(Math.cos(HOME.phi) * Math.cos(HOME.theta), Math.cos(HOME.phi) * Math.sin(HOME.theta), Math.sin(HOME.phi));
+      } else {
+        viewDir.multiplyScalar(1 / len);
+      }
+      camera.position.copy(target).addScaledVector(viewDir, dist);
+    }
+    controls.target.copy(target);
+    camera.lookAt(target);
+    controls.update();
+  }
+  // 按折叠进度自动取景：平铺时用整张刀版包围盒，成型后回到立体包围盒
+  function applyView(p, resetAngle){
+    const s = 1 - clamp(p, 0, 1);
+    const e = s * s * (3 - 2 * s);
+    const dist = fitDist(frame.foldR + (frame.flatR - frame.foldR) * e);
+    viewTarget.lerpVectors(frame.foldC, frame.flatC, e);
+    controls.minDistance = Math.max(25, frame.r * 0.55);
+    controls.maxDistance = Math.max(900, frame.r * 9);
+    moveCamera(viewTarget, dist, !!resetAngle);
+  }
+
+  function setFold(p, skipRender){
+    if(!model) return;
+    const mats = B.computeMatrices(model, p, THREE);
+    for(const it of meshes){
+      const M = mats[it.id]; if(!M) continue;
+      it.mesh.matrix.copy(M); it.mesh.matrixWorldNeedsUpdate = true;
+      it.line.matrix.copy(M); it.line.matrixWorldNeedsUpdate = true;
+    }
+    for(const jt of joints){
+      const PM = mats[jt.parent]; if(!PM) continue;
+      const localP = B.foldProgressFor ? B.foldProgressFor(model, jt.parent, jt.child, p) : (p * p * (3 - 2 * p));
+      const ang = jt.sign * jt.deg * Math.PI / 180 * localP;
+      jt.mesh.visible = Math.abs(ang) > 0.008;
+      if(jt.mesh.visible) updateSector(jt, ang);
+      jt.mesh.matrix.copy(PM);
+      jt.mesh.matrixWorldNeedsUpdate = true;
+    }
+    for(const ov of procOverlays){
+      const M = mats[ov.panelId]; if(!M) continue;
+      ov.mesh.matrix.copy(M); ov.mesh.matrixWorldNeedsUpdate = true;
+    }
+    if(window.BoxContent3D && window.BoxContent3D.update){
+      window.BoxContent3D.update(THREE, group, model, B.computeMatrices, p, curLayerT);
+    }
+    if(!userZoom) applyView(p);
+    if(!skipRender) requestRender();
+  }
+
+  function resize(){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if(w < 2 || h < 2) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    if(model && !userZoom) applyView(app.foldP);
+    requestRender();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+
+  // 轨道交互交给 Three.js 官方 OrbitControls
+  controls.addEventListener('start', () => {
+    canvas.classList.add('dragging');
+  });
+  controls.addEventListener('end', () => {
+    canvas.classList.remove('dragging');
+  });
+  // 单纯旋转时，改变折叠进度仍会自动跟住盒子；只有缩放/平移后才停用自动取景。
+  canvas.addEventListener('wheel', () => { userZoom = true; }, { passive: true });
+  canvas.addEventListener('pointerdown', e => { if(e.button === 1 || e.button === 2) userZoom = true; });
+  canvas.addEventListener('touchstart', e => { if(e.touches.length >= 2) userZoom = true; }, { passive: true });
+  canvas.addEventListener('dblclick', () => {
+    userZoom = false;
+    stopFold();
+    applyView(app.foldP, true);
+  });
+
+  // 折叠动画：点播放始终演示“展开 → 折拢”，已经合拢时先回到展开状态再折起
+  // 折叠动画：进度条前的播放/暂停按钮与头部播放按钮共用同一套状态
+  const barPlay = document.getElementById('btnBarPlay');
+  const barPause = document.getElementById('btnBarPause');
+  function syncFoldBtns(){
+    const playing = !!anim;
+    if(barPlay) barPlay.disabled = playing;
+    if(barPause) barPause.disabled = !playing;
+  }
+  // 默认合拢展示；播放统一为「从合拢(1)往展开(0)」打开，暂停后从暂停点继续
+  function foldDuration(from){
+    const fp = model && model.foldPlan;
+    const total = (fp && fp.durationMs) ? fp.durationMs
+      : Math.min(9000, Math.max(3000, 1800 + ((fp && fp.stages && fp.stages.length) || 3) * 850));
+    return from < 1 ? Math.max(600, Math.round(total * from)) : total;
+  }
+  function playFold(){
+    if(anim) return;
+    let from = 1;
+    if(pausedP != null){ from = pausedP; pausedP = null; }
+    else {
+      app.setFold(1, true);
+      setFold(1, true);
+    }
+    anim = { from, to: 0, t0: performance.now(), dur: foldDuration(from) };
+    syncFoldBtns();
+    if(!animRaf) animRaf = requestAnimationFrame(animTick);
+  }
+  function pauseFold(){
+    if(!anim) return;
+    const u = clamp((performance.now() - anim.t0) / anim.dur, 0, 1);
+    pausedP = anim.from + (anim.to - anim.from) * u;
+    anim = null;
+    if(animRaf){ cancelAnimationFrame(animRaf); animRaf = 0; }
+    syncFoldBtns();
+    requestRender();
+  }
+  function stopFold(){ anim = null; pausedP = null; if(animRaf){ cancelAnimationFrame(animRaf); animRaf = 0; } syncFoldBtns(); }
+  if(barPlay) barPlay.addEventListener('click', playFold);
+  if(barPause) barPause.addEventListener('click', pauseFold);
+  syncFoldBtns();
+  // 放大 / 还原
+  document.getElementById('btnExpand').addEventListener('click', () => { card.classList.toggle('expanded'); });
+
+  // 只有折叠播放期间才逐帧驱动；每帧只渲染一次（setFold 传 skipRender 避免双渲染）
+  let animRaf = 0;
+  function animTick(now){
+    animRaf = 0;
+    if(!anim) return;
+    const u = clamp((now - anim.t0) / anim.dur, 0, 1);
+    // 总进度按时间线性推进；每个折叠步骤的起止时间已在折痕计划里单独排好，避免总曲线把节奏拉歪。
+    const p = anim.from + (anim.to - anim.from) * u;
+    inAnimTick = true;
+    app.setFold(p, true);
+    setFold(p, true);
+    if(u >= 1){ anim = null; pausedP = null; syncFoldBtns(); }
+    controls.update();
+    renderer.render(scene, camera);
+    inAnimTick = false;
+    if(anim) animRaf = requestAnimationFrame(animTick);
+  }
+
+  app.hooks3D.rebuild = m => { rebuild(m); };
+  app.hooks3D.setFold = p => { stopFold(); setFold(p); };
+  app.hooks3D.setPaper = paper => setPaper(paper);
+  app.hooks3D.refreshArt = force => { if(model) scheduleArtRefresh(force); };
+  app.hooks3D.flushArt = () => flushArtRefresh();
+  app.hooks3D.setFinish = () => applyFinish();
+  app.hooks3D.snapshot = () => { flushArtRefresh(); controls.update(); renderer.render(scene, camera); return canvas.toDataURL('image/png'); };
+  window.__bxhFinish3D = () => ({
+    finish: app.finish, hasEnv: !!envMap, point: accentLight.intensity,
+    face: faceMat ? { r: faceMat.roughness, m: faceMat.metalness, ei: faceMat.envMapIntensity, env: !!faceMat.envMap } : null,
+    art: extraMats.map(m => ({ r: m.roughness, m: m.metalness, ei: m.envMapIntensity, env: !!m.envMap }))
+  });
+    fb.style.display = 'none';
+  if(app.model) rebuild(app.model);
+  requestRender();
+}
+
+let THREE = null, OrbitControls = null;
+try { THREE = await import('three'); } catch (e) {}
+if(!THREE){
+  try { THREE = await import('https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js'); } catch (e) {}
+}
+if(THREE){
+  for(const u of ['three/addons/controls/OrbitControls.js', 'https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js']){
+    try {
+      const mod = await import(u);
+      if(mod && mod.OrbitControls){ OrbitControls = mod.OrbitControls; break; }
+    } catch (e) {}
+  }
+}
+if(THREE && OrbitControls){
+  window.boot3D = boot3D;
+  boot3D(THREE, OrbitControls);
+} else if(THREE){
+  document.getElementById('card3d').classList.add('no3d');
+  fb.textContent = '3D 轨道控制器加载失败：请联网后刷新页面（需要访问 jsDelivr）。2D 刀版图与导出不受影响。';
+} else {
+  document.getElementById('card3d').classList.add('no3d');
+  fb.textContent = '3D 引擎加载失败：请联网后刷新页面（需要访问 jsDelivr 或 cdnjs）。2D 刀版图与导出不受影响。';
+}
+</script>
+</body>
+</html>

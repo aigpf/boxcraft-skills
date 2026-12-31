@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:,">
+<title>盒子工坊-盒型预览</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="src/preview.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://fastly.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<header class="pv-top">
+  <a class="pv-brand" id="brandHome" href="https://box.qianqianquege.com/" target="_blank" rel="noopener" title="盒型成品预览">
+    <span class="pv-logo" data-bxh-logo="bxh-mark-2026" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7l9-4.5Z"/><path d="M3 7l9 4.5L21 7M12 11.5v10"/></svg>
+    </span>
+    <div class="pv-titles">
+      <h1 id="pvTitle">盒子工坊-盒型预览</h1>
+      <div class="pv-subline">
+        <p id="pvSub" hidden></p>
+        <span class="pv-sep-dot" aria-hidden="true" hidden> · </span>
+        <div class="pv-spec" id="pvSpec"></div>
+      </div>
+    </div>
+  </a>
+
+  <nav class="pv-seg" role="tablist" aria-label="显示形态">
+    <button id="tab2d" type="button" role="tab" aria-selected="true" class="active">2D 刀版</button>
+    <button id="tab3d" type="button" role="tab" aria-selected="false">3D 立体</button>
+  </nav>
+
+</header>
+
+<div class="pv-meta" id="pvMeta"></div>
+
+<main class="pv-main">
+  <!-- 2D 刀版图 -->
+  <section class="pv-view active" id="view2d" role="tabpanel" aria-label="2D 刀版图">
+    <div class="pv-2d-tools">
+      <button id="btnPvFit" type="button" title="适应窗口">⤢ 适应</button>
+      <span class="pv-sep"></span>
+      <button id="btnPvZoomOut" type="button" title="缩小">－</button>
+      <button id="btnPvZoomIn" type="button" title="放大">＋</button>
+      <span class="pv-sep"></span>
+      <label class="pv-chk"><input type="checkbox" id="chkPvAnno" checked><span>标注</span></label>
+      <span class="pv-sep"></span>
+      <span class="pv-side" role="group" aria-label="显示面">
+        <button id="btnPvSideFront" type="button" class="active" aria-pressed="true" title="看正面（外表面）">正面</button>
+        <button id="btnPvSideBack" type="button" aria-pressed="false" title="看背面（内表面，整张水平翻转）">背面</button>
+      </span>
+    </div>
+    <div class="pv-legend" aria-hidden="true">
+      <span><i class="cut"></i>切线</span>
+      <span><i class="crease"></i>压痕线</span>
+    </div>
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="pv-zoom-float" id="pvZoomFloat">缩放 <b id="pvZoomVal">100%</b></div>
+  </section>
+
+  <!-- 3D 立体预览 -->
+  <section class="pv-view" id="view3d" role="tabpanel" aria-label="3D 立体预览" aria-hidden="true">
+    <canvas id="cv3d"></canvas>
+    <div class="pv-hint">拖动旋转 · 双指 / 滚轮缩放</div>
+    <div class="pv-fold">
+      <button id="btnFoldPlay" class="pv-fold-btn" type="button" title="播放折叠动画" aria-label="播放折叠动画" disabled>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button id="btnFoldPause" class="pv-fold-btn" type="button" title="暂停折叠动画" aria-label="暂停折叠动画" disabled>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
+      </button>
+      <span>展开</span>
+      <input type="range" id="foldRange" min="0" max="100" value="100" aria-label="折叠进度">
+      <span>成型</span>
+      <span id="foldVal">100%</span>
+    </div>
+    <div class="pv-3d-fallback show" id="c3dFallback">正在加载 3D 引擎…</div>
+  </section>
+
+  <!-- 加载 / 错误 -->
+  <div class="pv-loading" id="pvLoading"><span class="pv-spinner"></span><span>正在加载盒型…</span></div>
+  <div class="pv-error" id="pvError" hidden></div>
+</main>
+
+<script src="src/textures.js"></script>
+<script src="src/surfaces.js"></script>
+<script src="src/preview.js"></script>
+<script src="src/content3d.js"></script>
+<script src="src/preview3d.js"></script>
+</body>
+</html>

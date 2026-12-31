@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>盒子工坊-尺寸/材质</title>
+<style>
+:root{
+  --bg:#f3f4f6; --panel:#fff; --ink:#2a2520; --sub:#8a8175; --line:#e7e1d7; --line2:#f0ece5;
+  --accent:#e06c16; --accent-d:#c95d10;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:12px;line-height:1.45;overflow:hidden;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;}
+button,input,select{font-family:inherit;color:inherit;}
+button{cursor:pointer;border:0;background:none;}
+
+/* 顶栏 */
+.se-head{height:46px;flex:0 0 46px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:relative;z-index:2;}
+.se-brand{display:flex;align-items:center;gap:9px;min-width:0;}
+.se-logo{width:28px;height:28px;flex:0 0 28px;border-radius:8px;background:linear-gradient(145deg,#e08a45,#c4651c);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(196,101,28,.3);}
+.se-logo svg{width:17px;height:17px;}
+.se-title{display:flex;align-items:baseline;gap:8px;min-width:0;}
+.se-title b{font-size:14px;font-weight:700;letter-spacing:.2px;white-space:nowrap;}
+.se-title span{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.se-seg{position:absolute;left:50%;transform:translateX(-50%);display:flex;padding:3px;background:#f2f1ee;border-radius:8px;}
+.se-seg button{height:24px;padding:0 14px;border-radius:6px;font-size:12px;color:#7d756a;white-space:nowrap;}
+.se-seg button.active{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.se-close{width:28px;height:28px;border-radius:7px;color:#8a8175;font-size:20px;line-height:1;}
+.se-close:hover{background:#f4f1ec;color:var(--ink);}
+
+/* 主体 */
+.se-body{flex:1;min-height:0;display:flex;}
+.se-canvas{flex:1;min-width:0;position:relative;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:grab;touch-action:none;user-select:none;}
+.se-canvas.dragging{cursor:grabbing;}
+.se-canvas.mode3d{cursor:default;}
+.se-canvas svg{width:100%;height:100%;display:block;}
+.se-view3d{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#bababa;}
+.se-view3d[hidden]{display:none;}
+.se-view3d img{max-width:92%;max-height:92%;object-fit:contain;}
+.se-zoom{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:8px;padding:3px 8px;color:#6a6258;font-size:11px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.se-zoom button{width:20px;height:20px;font-size:15px;line-height:1;color:#6a6258;border-radius:4px;}
+.se-zoom button:hover{background:#f4f1ec;}
+.se-zoom span{min-width:34px;text-align:center;cursor:pointer;font-variant-numeric:tabular-nums;}
+.se-zoom span:hover{color:var(--accent);}
+.se-zoom[hidden]{display:none;}
+/* 极限值越界：不绘制刀版，给清晰错误提示 */
+.se-err{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;pointer-events:none;}
+.se-err[hidden]{display:none;}
+.se-err b{font-size:26px;font-weight:500;color:#c0392b;line-height:1.4;}
+.se-err span{font-size:19px;color:#7a7266;line-height:1.4;}
+
+/* 右侧参数栏（无边框线） */
+.se-side{width:292px;flex:0 0 292px;background:#fff;display:flex;flex-direction:column;min-height:0;position:relative;}
+.se-side-scroll{flex:1;min-height:0;overflow-y:auto;padding:12px 14px 14px;}
+.se-group-h{display:flex;align-items:center;gap:6px;margin:14px 0 6px;font-size:12px;font-weight:700;color:var(--ink);}
+.se-side-scroll > .se-group-h:first-child{margin-top:4px;margin-bottom:14px;}
+.se-group-h i{width:7px;height:7px;border-radius:2px;background:var(--accent);display:inline-block;}
+.se-group-h em{font-style:normal;margin-left:auto;font-size:11px;font-weight:400;color:#a39b90;}
+.se-group-h.adv{width:100%;padding:0;text-align:left;cursor:pointer;}
+.se-group-h.adv i{background:#8e6fd0;}
+.se-size-ref{margin:8px 0 2px;padding:7px 10px;border-radius:7px;background:#faf8f4;}
+.se-size-ref[hidden]{display:none;}
+.se-size-ref-h{font-size:10.5px;color:#9a9186;margin-bottom:3px;}
+.se-size-ref-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:20px;font-size:11px;color:#786f64;}
+.se-size-ref-row b{font-weight:500;color:#3b342d;font-variant-numeric:tabular-nums;}
+.se-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:33px;}
+.se-row > label{font-size:12px;color:#5a5147;white-space:nowrap;display:flex;align-items:baseline;gap:5px;}
+.se-row > label em{font-style:normal;color:#8a8175;}
+.se-row > label em.rng{font-size:10.5px;color:#a69c8f;}
+.se-inp{display:flex;align-items:center;gap:4px;margin-left:auto;justify-content:flex-end;flex:0 0 auto;min-width:94px;}
+.se-inp input{width:70px;height:25px;padding:0 6px;text-align:right;border:0;border-radius:5px;background:#f4f2ee;font-size:12px;font-variant-numeric:tabular-nums;outline:none;}
+.se-inp input:focus{background:#fff1e3;box-shadow:none;}
+.se-inp input.bad{background:#fff1e3;color:#c95d10;font-weight:600;}
+.se-limit-msg{margin-top:6px;padding:5px 8px;border-radius:5px;background:#fff2e6;color:#c95d10;font-size:11px;line-height:1.45;}
+.se-limit-msg[hidden]{display:none;}
+.se-inp select{height:25px;max-width:164px;padding:0 6px;border:0;border-radius:5px;background:#f4f2ee;font-size:11.5px;outline:none;}
+.se-inp select:focus{background:#fff1e3;}
+.se-unit{font-size:11px;color:#a39b90;width:20px;}
+/* 材质二级选择（分类 + 具体材质） */
+.se-mat-trigger{display:flex;align-items:center;gap:6px;height:25px;max-width:190px;padding:0 7px 0 8px;border-radius:5px;background:#f4f2ee;font-size:11.5px;color:#3b342d;text-align:left;}
+.se-mat-trigger:hover,.se-mat-trigger.active{background:#fff1e3;}
+.se-mat-trigger i{width:12px;height:12px;flex:0 0 12px;border-radius:2px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.09);}
+.se-mat-trigger span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.se-mat-trigger b{font-weight:400;color:#9a9186;margin-left:auto;font-size:13px;}
+.se-mat-pop{position:absolute;z-index:20;width:328px;max-height:340px;display:flex;background:#fff;border-radius:9px;box-shadow:0 10px 32px rgba(42,37,32,.16),0 2px 8px rgba(42,37,32,.06);overflow:hidden;}
+.se-mat-pop[hidden]{display:none;}
+.se-mat-cats{width:96px;flex:0 0 96px;background:#faf9f6;padding:6px 0;overflow-y:auto;}
+.se-mat-cats button{display:flex;align-items:center;justify-content:space-between;width:100%;height:34px;padding:0 10px;font-size:12px;color:#5a5147;text-align:left;}
+.se-mat-cats button:hover{background:#f4f1ec;}
+.se-mat-cats button.active{background:#fff2e6;color:#c95d10;font-weight:600;}
+.se-mat-cats button em{font-style:normal;color:#b5aca0;font-size:11px;font-weight:400;}
+.se-mat-items{flex:1;min-width:0;padding:6px;overflow-y:auto;}
+.se-mat-item{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:0 8px;border-radius:5px;font-size:11.5px;color:#4c443c;text-align:left;}
+.se-mat-item:hover{background:#faf6f0;}
+.se-mat-item.active{background:#fff2e6;color:#c95d10;font-weight:600;}
+.se-mat-chip{width:12px;height:12px;flex:0 0 12px;border-radius:2px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.09);}
+.se-mat-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.se-mat-empty{padding:12px 8px;font-size:11.5px;color:#a39b90;}
+.se-adv-ai-tip{margin:4px 0 6px;font-size:11px;font-weight:600;color:#e5483d;line-height:1.4;}
+.se-adv{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;}
+.se-adv .se-adv-row{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:26px;padding:0 2px;font-size:11px;color:#786f64;min-width:0;}
+.se-adv .se-adv-row > span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.se-adv .se-adv-val{font-variant-numeric:tabular-nums;font-weight:500;color:#3b342d;white-space:nowrap;}
+.se-adv .se-adv-val i{font-style:normal;color:#a39b90;font-weight:400;margin-left:2px;}
+.se-empty{padding:10px 2px;font-size:11.5px;color:#a39b90;grid-column:1 / -1;}
+.se-hint{margin-top:8px;font-size:11px;color:#a39b90;line-height:1.5;}
+
+/* 底部操作 */
+.se-foot{flex:0 0 56px;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 14px;background:#fff;}
+.se-btn{height:32px;padding:0 16px;border-radius:7px;border:0;background:#f4f2ee;color:#5a5147;font-size:12px;font-weight:500;}
+.se-btn:hover{background:#ebe7e0;}
+.se-btn.primary{background:var(--accent);color:#fff;font-weight:600;box-shadow:0 2px 6px rgba(224,108,22,.24);}
+.se-btn.primary:hover{background:var(--accent-d);}
+.se-btn:disabled{opacity:.55;cursor:default;box-shadow:none;}
+</style>
+</head>
+<body>
+<div class="se-head">
+  <div class="se-brand">
+    <div class="se-logo" data-bxh-logo="bxh-mark-2026"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7l9-4.5Z"/><path d="M3 7l9 4.5L21 7M12 11.5v10"/></svg></div>
+    <div class="se-title"><b>盒子工坊-尺寸/材质</b><span id="seBoxName"></span></div>
+  </div>
+  <div class="se-seg" id="seModeSeg">
+    <button type="button" class="active" data-mode="2d">刀版模式</button>
+    <button type="button" data-mode="3d">3D预览</button>
+  </div>
+  <button type="button" class="se-close" id="seClose" title="关闭">×</button>
+</div>
+<div class="se-body">
+  <div class="se-canvas" id="seCanvas">
+    <div id="seView2d" style="width:100%;height:100%;position:relative;"><svg id="seSvg" preserveAspectRatio="xMidYMid meet" aria-label="刀版图"></svg><div class="se-err" id="seErr" hidden><b id="seErrMsg"></b><span>改回允许范围后会自动恢复预览</span></div></div>
+    <div class="se-view3d" id="seView3d" hidden><img id="se3dImg" alt="3D 预览"></div>
+    <div class="se-zoom" id="seZoom"><button type="button" id="seZoomOut" title="缩小">−</button><span id="seZoomText" title="点击复位视图">100%</span><button type="button" id="seZoomIn" title="放大">+</button></div>
+  </div>
+  <aside class="se-side">
+    <div class="se-side-scroll">
+      <div class="se-group-h"><i></i>基础参数<em>制造尺寸(mm)</em></div>
+      <div id="seBasic"></div>
+      <div class="se-limit-msg" id="seLimitMsg" hidden></div>
+      <div class="se-size-ref" id="seSizeRef" hidden>
+        <div class="se-size-ref-h">换算参考（mm，随纸厚与材质补偿）</div>
+        <div class="se-size-ref-row"><span>内尺寸</span><b id="seInner">—</b></div>
+        <div class="se-size-ref-row"><span>外尺寸</span><b id="seOuter">—</b></div>
+      </div>
+      <button type="button" class="se-group-h adv" id="seAdvToggle" aria-expanded="false"><i></i>高级参数<em id="seAdvToggleTxt">展开</em></button>
+      <div id="seAdvWrap" hidden>
+        <div class="se-adv-ai-tip">高级参数让AI直接修改</div>
+        <div class="se-adv" id="seAdv"></div>
+        <div class="se-hint">高级参数由服务端按盒型与尺寸自动推导，仅供查看。</div>
+      </div>
+    </div>
+    <div class="se-mat-pop" id="seMatPop" hidden>
+      <div class="se-mat-cats" id="seMatCats"></div>
+      <div class="se-mat-items" id="seMatItems"></div>
+    </div>
+    <div class="se-foot">
+      <button type="button" class="se-btn" id="seCancel">取消</button>
+      <button type="button" class="se-btn primary" id="seApply">确认并应用</button>
+    </div>
+  </aside>
+</div>
+<script>
+(function(){
+  'use strict';
+  var S = { values:{L:120,W:80,H:200,t:0.5}, materialIndex:0, limits:{}, wRule:0, materials:[], model:null, advMeta:[], advValues:null, sizeBasis:null, bleed:3, bleedFaces:null, zoom:1, pan:{x:0,y:0}, mode:'2d', matOpen:false, matGroup:'', error:'' };
+  var $ = function(id){ return document.getElementById(id); };
+  function send(o){ try{ parent.postMessage(Object.assign({ __sizeEdit:true }, o), '*'); }catch(_){} }
+  function fmt(n){ var x=Number(n); return Number.isFinite(x) ? String(+x.toFixed(2)) : '—'; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  /* ---- 材质二级选择：按当前盒型可用材质列表分组展示 ---- */
+  var MAT_GROUPS = ['卡纸','牛皮纸','铜版纸','瓦楞纸'];
+  // 与主工作台 PAPERS / paperIdOfMaterial 一致：材质决定刀版纸色与切/压痕线
+  function paperOfMat(mt){
+    var n = String((mt && mt.name) || ''), g = String((mt && mt.group) || ''), t = Number(mt && mt.t);
+    var fill;
+    if(/瓦/.test(n) || g === '瓦楞纸') fill = '#c9a87f';
+    else if(/白卡|铜版|白牛皮/.test(n) || g === '铜版纸') fill = '#ffffff';
+    else if(/牛皮|灰板|裱纸|礼盒/.test(n) || t >= 1.2) fill = /深色|美卡/.test(n) ? '#c99a63' : '#e6c48b';
+    else fill = '#ffffff';
+    // 与主工作台黑白线规则一致：白卡/白底用黑线，其它材质一律白线（靠实线/虚线区分）
+    var ink = fill === '#ffffff' ? '#000000' : '#ffffff';
+    return { fill:fill, edge:ink, cut:ink, crease:ink };
+  }
+  function curPaperOfMat(){ return paperOfMat((S.materials||[])[S.materialIndex||0]); }
+  function matColor(mt){ return paperOfMat(mt).fill; }
+  function matName(mt){ return String((mt && mt.name) || ''); }
+  /* ---- 极限值处理：与服务端 limits / 计算服务一致 ---- */
+  function rangeOf(k){
+    var p = (S.limits || {})[k] || {};
+    var fb = k === 't' ? [0.2, 5] : (k === 'W' ? [10, 2000] : [15, 2000]);
+    var lo = Number(p.min), hi = Number(p.max);
+    return [Number.isFinite(lo) ? lo : fb[0], Number.isFinite(hi) ? hi : fb[1]];
+  }
+  function tierMaxOf(v){
+    var hardMax = rangeOf('t')[1];
+    var m = Math.min(Number(v.L), Number(v.W), Number(v.H));
+    var tier = !Number.isFinite(m) ? hardMax : (m <= 30 ? 0.5 : m <= 80 ? 3 : m <= 115 ? 4 : 5);
+    return Math.min(hardMax, tier);
+  }
+  function tierMax(){ return tierMaxOf(S.values || {}); }
+  // 极限值校验：不自动压回、也不绘制刀版，与后台 /api/v2/dieline 的 422 判断保持一致
+  function validateBasic(vals){
+    var bad = [], badKeys = {};
+    ['L','W','H'].forEach(function(k){
+      var r = rangeOf(k), v = Number(vals[k]);
+      if(!isFinite(v) || v < r[0] - 1e-9 || v > r[1] + 1e-9){
+        badKeys[k] = 1;
+        bad.push(k + (isFinite(v) ? ' 超出范围 ' + r[0] + '~' + r[1] + ' mm（当前 ' + fmt(v) + '）' : ' 请输入 ' + r[0] + '~' + r[1] + ' mm 的数字'));
+      }
+    });
+    var wr = Number(S.wRule);
+    if(Number.isFinite(wr) && wr > 0 && !badKeys.L && !badKeys.W){
+      var L = Number(vals.L), W = Number(vals.W), wmax = Math.max(rangeOf('W')[0], Math.floor(wr * L * 100) / 100);
+      if(W > wmax + 1e-9){
+        badKeys.W = 1;
+        bad.push('宽 W 不能超过长的 ' + wr + ' 倍（长 ' + fmt(L) + ' → 宽最大 ' + fmt(wmax) + ' mm）');
+      }
+    }
+    var tr = tInputRange(), tv = Number(vals.t);
+    if(!isFinite(tv) || tv < tr[0] - 1e-9 || tv > tr[1] + 1e-9){
+      badKeys.t = 1;
+      var curName = matName((S.materials||[])[S.materialIndex||0]);
+      bad.push(isFinite(tv)
+        ? ('纸板厚度不在「' + curName + '」的 ' + tr[0] + '~' + tr[1] + ' mm 范围内（当前 ' + fmt(tv) + '）')
+        : ('纸板厚度请输入 ' + tr[0] + '~' + tr[1] + ' mm'));
+    }
+    return { bad:bad, badKeys:badKeys, message:bad.join('；'), headline:bad.length ? bad[0].split('（')[0] : '' };
+  }
+  function showLimitMsg(msg){
+    var el = $('seLimitMsg'); if(!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  function showCanvasError(text){
+    var el = $('seErr'); if(!el) return;
+    if(text){
+      var headline = String(text).split('（')[0];
+      if(headline.length > 48 && headline.indexOf('；') > 0) headline = headline.split('；')[0];
+      $('seErrMsg').textContent = headline;
+      el.hidden = false;
+      $('seSvg').innerHTML = '';
+      $('seZoom').hidden = true;
+      $('seSizeRef').hidden = true;
+    }else{
+      el.hidden = true;
+      $('seZoom').hidden = S.mode !== '2d';
+      if($('seSizeRef')) $('seSizeRef').hidden = false;
+    }
+  }
+  function matAvailable(mt){
+    if(!mt) return false;
+    var tlim = (S.limits || {}).t || {};
+    var lo = Number(tlim.min), minT = Number.isFinite(lo) ? lo : 0.2;
+    var hi = tierMax();
+    var tmax = Number(mt.tMax != null ? mt.tMax : mt.t);
+    return tmax <= hi + 1e-9 && tmax >= minT - 1e-9;
+  }
+  // 当前材质允许的纸板厚度区间（同时受全局 limits.t 与当前尺寸档上限约束）
+  function matTRange(mt){
+    var tr = rangeOf('t'), hi = Math.min(tr[1], tierMax());
+    var lo0 = Number(mt && (mt.tMin != null ? mt.tMin : mt.t));
+    var hi0 = Number(mt && (mt.tMax != null ? mt.tMax : mt.t));
+    var lo = Math.max(tr[0], Number.isFinite(lo0) ? lo0 : tr[0]);
+    var top = Math.min(hi, Number.isFinite(hi0) ? hi0 : hi);
+    return top >= lo - 1e-9 ? [lo, top] : null;
+  }
+  function tInputRange(){
+    var r = matTRange((S.materials||[])[S.materialIndex||0]);
+    return r || [rangeOf('t')[0], Math.min(rangeOf('t')[1], tierMax())];
+  }
+  function inTRange(r, v){
+    return !!r && Number(v) >= r[0] - 1e-9 && Number(v) <= r[1] + 1e-9;
+  }
+  function isCustomMat(mt){
+    return !!(mt && (mt.group === '自定义' || /自定义/.test(String(mt.name || ''))));
+  }
+  function ensureMatAvailable(){
+    var mats = S.materials || [];
+    if(!mats.length) return;
+    var cur = mats[S.materialIndex || 0];
+    if(matAvailable(cur)) return;
+    var pick = mats.findIndex(function(m){ return !isCustomMat(m) && m.code === 'card350' && matAvailable(m); });
+    if(pick < 0) pick = mats.findIndex(function(m){ return !isCustomMat(m) && matAvailable(m); });
+    if(pick < 0) return;
+    S.materialIndex = pick;
+    var r = matTRange(mats[pick]);
+    var tv = Number(mats[pick].t);
+    if(r) tv = Math.min(r[1], Math.max(r[0], tv));
+    S.values.t = +Math.max(rangeOf('t')[0], tv).toFixed(2);
+    S.sizeBasis = null;   // 立即改用新材质的补偿，等服务端回包再覆盖
+    var inp = $('seInp_t'); if(inp){ inp.value = fmt(S.values.t); inp.dataset.committed = inp.value; }
+    syncMatTrigger(); renderSizeRef(); drawDieline(); schedulePreview();
+  }
+  function matGroups(){
+    var out = [], by = {};
+    (S.materials || []).forEach(function(m, i){
+      if(isCustomMat(m)) return;     // 不提供自定义材质
+      if(!matAvailable(m)) return;   // 只列出当前尺寸下可用的材质
+      var g = m.group || '其他';
+      if(!by[g]){ by[g] = []; out.push(g); }
+      by[g].push({ idx:i, m:m });
+    });
+    out.sort(function(a,b){
+      var ia = MAT_GROUPS.indexOf(a), ib = MAT_GROUPS.indexOf(b);
+      return (ia<0?99:ia) - (ib<0?99:ib);
+    });
+    return { order:out, by:by };
+  }
+  function syncTRangeUI(){
+    var r = tInputRange(), inp = $('seInp_t'), rng = $('seTRng');
+    if(inp){
+      inp.min = r[0]; inp.max = r[1];
+      inp.title = '允许范围 ' + r[0] + '~' + r[1] + ' mm（随当前材质与尺寸档变化）';
+    }
+    if(rng) rng.textContent = r[0] + '~' + r[1] + 'mm';
+  }
+  function syncMatTrigger(){
+    var tr = $('seMatTrigger'), mt = (S.materials||[])[S.materialIndex||0];
+    if(tr){
+      tr.querySelector('i').style.background = matColor(mt);
+      tr.querySelector('span').textContent = mt ? matName(mt) : '—';
+    }
+    syncTRangeUI();
+  }
+  // 纸厚只能在当前材质的 tMin~tMax 内，超出即拦截，不切换材质
+  function syncMatByT(){
+    var v = Number(S.values.t);
+    var cur = (S.materials||[])[S.materialIndex||0];
+    if(!cur) return { ok:false, message:'当前盒型无可用材质' };
+    var r = matTRange(cur);
+    if(inTRange(r, v)) return { ok:true };
+    return { ok:false, message:'纸板厚度 ' + fmt(v) + ' 不在「' + matName(cur) + '」的 ' + (r ? fmt(r[0]) + '~' + fmt(r[1]) : '—') + ' mm 范围内' };
+  }
+  function closeMatPop(){
+    S.matOpen = false;
+    $('seMatPop').hidden = true;
+    var tr = $('seMatTrigger'); if(tr) tr.classList.remove('active');
+  }
+  function renderMatPop(){
+    var g = matGroups(), cur = (S.materials||[])[S.materialIndex||0];
+    if(!g.order.length){ $('seMatCats').innerHTML = ''; $('seMatItems').innerHTML = '<div class="se-mat-empty">当前盒型无可用材质</div>'; return; }
+    if(!S.matGroup || !g.by[S.matGroup]) S.matGroup = (cur && cur.group && g.by[cur.group]) ? cur.group : g.order[0];
+    $('seMatCats').innerHTML = g.order.map(function(name){
+      return '<button type="button" data-group="'+esc(name)+'" class="'+(name===S.matGroup?'active':'')+'">'+esc(name)+'<em>›</em></button>';
+    }).join('');
+    var items = g.by[S.matGroup] || [];
+    $('seMatItems').innerHTML = items.map(function(o){
+      return '<button type="button" class="se-mat-item'+(o.idx===(S.materialIndex||0)?' active':'')+'" data-idx="'+o.idx+'">'+
+        '<i class="se-mat-chip" style="background:'+matColor(o.m)+'"></i><span>'+esc(matName(o.m))+'</span></button>';
+    }).join('');
+  }
+  function openMatPop(){
+    var pop = $('seMatPop'), trig = $('seMatTrigger'), side = document.querySelector('.se-side');
+    if(!pop || !trig || !side) return;
+    S.matOpen = true;
+    trig.classList.add('active');
+    pop.hidden = false;
+    renderMatPop();
+    var tr = trig.getBoundingClientRect(), sr = side.getBoundingClientRect();
+    var top = tr.top - sr.top + tr.height + 5;
+    var ph = pop.offsetHeight || 320;
+    if(top + ph > sr.height - 62) top = Math.max(8, tr.top - sr.top - ph - 5);
+    pop.style.top = top + 'px';
+    pop.style.right = '14px';
+  }
+  function currentBasis(){
+    if(S.sizeBasis && Number.isFinite(Number(S.sizeBasis.inless)) && Number.isFinite(Number(S.sizeBasis.outless))) return S.sizeBasis;
+    var cur = (S.materials||[])[S.materialIndex||0], t = Number(S.values.t) || 0;
+    if(cur && Number.isFinite(Number(cur.inless)) && Number.isFinite(Number(cur.outless))) return { inless:Number(cur.inless), outless:Number(cur.outless) };
+    return { inless:t/2, outless:t/2 };
+  }
+  function renderSizeRef(){
+    var ref = $('seSizeRef'); if(!ref) return;
+    var v = S.values || {}, b = currentBasis();
+    var il = Number(b.inless), ol = Number(b.outless);
+    if(!Number.isFinite(il) || !Number.isFinite(ol)){ var d = (Number(v.t) || 0) / 2; il = d; ol = d; }
+    var line = function(delta){
+      return ['L','W','H'].map(function(k){
+        var n = Number(v[k]); return Number.isFinite(n) ? fmt(n + delta) : '—';
+      }).join(' × ');
+    };
+    $('seInner').textContent = line(-2 * il);
+    $('seOuter').textContent = line(2 * ol);
+    ref.hidden = false;
+  }
+  function chooseMat(idx){
+    var mt = (S.materials||[])[idx];
+    if(!mt) return;
+    S.materialIndex = idx;
+    S.sizeBasis = null;
+    if(mt.t > 0){
+      var r = matTRange(mt), tv = Number(mt.t);
+      if(r) tv = Math.min(r[1], Math.max(r[0], tv));
+      S.values.t = +tv.toFixed(2);
+      var ti = $('seInp_t'); if(ti){ ti.value = fmt(S.values.t); ti.dataset.committed = ti.value; }
+    }
+    syncMatTrigger();
+    closeMatPop();
+    renderSizeRef(); drawDieline();
+    schedulePreview();
+  }
+
+  /* ---- 基础参数（可编辑）：长 / 宽 / 高 / 出血线 / 纸板厚度 / 材质 ---- */
+  function syncBasicInputs(){
+    ['L','W','H','t'].forEach(function(k){
+      var inp = $('seInp_' + k); if(!inp) return;
+      if(k !== 't'){
+        var r = rangeOf(k);
+        inp.min = r[0]; inp.max = r[1];
+        inp.title = '允许范围 ' + r[0] + '~' + r[1] + ' mm';
+      }
+      inp.value = fmt(S.values[k]);
+      inp.classList.remove('bad');
+    });
+    syncTRangeUI();
+  }
+  // 出血线输入：变化后立即重绘并重新请求接口（带 bleed）
+  function bindBleed(){
+    var blInput = $('BL');
+    if(!blInput) return;
+    blInput.value = S.bleed;
+    // 出血线同样不在输入过程中实时请求：失焦 / change 后才更新并重绘
+    var applyBleed = function(){
+      var v = parseFloat(blInput.value);
+      var bl = Math.max(0, Math.min(10, isFinite(v) ? v : 0));
+      blInput.dataset.committed = blInput.value;
+      if(bl !== S.bleed){
+        S.bleed = bl;
+        drawDieline();
+        schedulePreview();
+      }
+      blInput.value = String(bl);
+    };
+    blInput.addEventListener('change', applyBleed);
+    blInput.addEventListener('blur', function(){
+      if(blInput.dataset.committed !== blInput.value) applyBleed();
+      else blInput.value = String(S.bleed);
+    });
+  }
+  function renderBasic(){
+    var box = $('seBasic');
+    var rows = [
+      { k:'L', label:'长', code:'(L)' },
+      { k:'W', label:'宽', code:'(W)' },
+      { k:'H', label:'高', code:'(H)' },
+      { k:'t', label:'纸板厚度', code:'', step:0.05 }
+    ];
+    var rowHtml = function(r){
+      var rr = r.k === 't' ? tInputRange() : rangeOf(r.k), step = r.step || 1;
+      return '<div class="se-row"><label>'+r.label+(r.code?'<em>'+r.code+'</em>':'')+'<em class="rng"'+(r.k==='t'?' id="seTRng"':'')+'>'+rr[0]+'~'+rr[1]+'mm</em></label>'+
+        '<div class="se-inp"><input type="number" id="seInp_'+r.k+'" data-key="'+r.k+'" min="'+rr[0]+'" max="'+rr[1]+'" step="'+step+'" value="'+fmt(S.values[r.k])+'" title="允许范围 '+rr[0]+'~'+rr[1]+' mm'+(r.k==='t'?'（随当前材质与尺寸档变化）':'')+'"><span class="se-unit">mm</span></div></div>';
+    };
+    var html = rows.slice(0, 3).map(rowHtml).join('');
+    html += '<div class="se-row"><label>出血线<em class="rng">0~10mm</em></label><div class="se-inp"><input id="BL" type="number" min="0" max="10" step="0.5" value="3" aria-label="出血线"><span class="se-unit">mm</span></div></div>';
+    html += rowHtml(rows[3]);
+    html += '<div class="se-row"><label>材质</label><div class="se-inp"><button type="button" class="se-mat-trigger" id="seMatTrigger"><i></i><span></span><b>›</b></button></div></div>';
+    box.innerHTML = html;
+    syncMatTrigger();
+    bindBleed();
+    $('seMatTrigger').addEventListener('click', function(e){
+      e.stopPropagation();
+      if(S.matOpen) closeMatPop(); else openMatPop();
+    });
+    box.querySelectorAll('input[data-key]').forEach(function(inp){
+      // 不在 input 过程中实时校验/重绘/请求；只在 change、blur（含 Enter 失焦）或确认应用时提交
+      var commit = function(){
+        if(inp.dataset.committed === inp.value) return;
+        inp.dataset.committed = inp.value;
+        var k = inp.dataset.key, v = parseFloat(inp.value);
+        var chk = validateBasic(Object.assign({}, S.values, { [k]:v }));
+        ['L','W','H','t'].forEach(function(key){
+          var el = $('seInp_' + key); if(el) el.classList.toggle('bad', !!chk.badKeys[key]);
+        });
+        showLimitMsg(chk.message);
+        if(chk.bad.length){
+          // 极限值越界：不压回、不绘制、不允许应用；改回范围后自动恢复
+          S.error = chk.headline;
+          showCanvasError(chk.headline);
+          $('seApply').disabled = true;
+          return;
+        }
+        S.error = '';
+        showCanvasError('');
+        S.values[k] = v;
+        var matChk = { ok:true };
+        if(k === 't') matChk = syncMatByT();
+        else ensureMatAvailable();
+        syncTRangeUI();
+        if(!matChk.ok){
+          ['L','W','H','t'].forEach(function(key){ var el = $('seInp_' + key); if(el) el.classList.toggle('bad', key === 't'); });
+          showLimitMsg(matChk.message);
+          S.error = matChk.message;
+          showCanvasError(matChk.message);
+          $('seApply').disabled = true;
+          return;
+        }
+        showLimitMsg('');
+        renderSizeRef(); drawDieline();     // 长宽高箭头与换算参考随输入即时更新
+        if(S.matOpen) renderMatPop();
+        schedulePreview();
+      };
+      inp.addEventListener('change', commit);
+      inp.addEventListener('blur', function(){
+        var k = inp.dataset.key;
+        if(inp.dataset.committed !== inp.value) commit();
+        if(!$('seInp_' + k).classList.contains('bad')) inp.value = fmt(S.values[k]);
+      });
+      inp.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){ e.preventDefault(); inp.blur(); }
+      });
+    });
+  }
+
+  /* ---- 高级参数：纯文本只读，不生成任何输入控件 ---- */
+  function renderAdv(){
+    var el = $('seAdv');
+    var meta = S.advMeta || [];
+    var vals = S.advValues || {};
+    if(!meta.length){ el.innerHTML = '<div class="se-empty">当前盒型无高级参数</div>'; return; }
+    el.innerHTML = meta.map(function(pm){
+      var key = pm.name || pm.key;
+      var val = vals[key];
+      var unit = pm.unit || '';
+      return '<div class="se-adv-row"><span>'+esc(pm.label || key)+'</span><span class="se-adv-val">'+
+        (val == null ? '—' : fmt(val)) + (val == null ? '' : '<i>'+esc(unit)+'</i>') + '</span></div>';
+    }).join('');
+  }
+
+  /* ---- 左侧刀版图：只画长宽高箭头与数值，不显示任何高级参数标注 ---- */
+  function panelBB(pts){
+    var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    (pts||[]).forEach(function(q){ if(q[0]<x0)x0=q[0]; if(q[0]>x1)x1=q[0]; if(q[1]<y0)y0=q[1]; if(q[1]>y1)y1=q[1]; });
+    return x0<=x1 ? {x0:x0,y0:y0,x1:x1,y1:y1,w:x1-x0,h:y1-y0} : null;
+  }
+  // 折线端点吸附：翻盖拐角处服务端折线有 0.3~1.2mm 偏移，吸附后拐角对齐，无碎头
+  function snapCreases(segs, tol){
+    tol = tol || 1.2;
+    var nodes = [];
+    function node(x, y){
+      for(var i=0;i<nodes.length;i++) if(Math.hypot(nodes[i][0]-x, nodes[i][1]-y) <= tol) return nodes[i];
+      var p = [x, y]; nodes.push(p); return p;
+    }
+    var out = [], seen = {};
+    (segs||[]).forEach(function(e){
+      var a = node(e[0], e[1]), b = node(e[2], e[3]);
+      if(a === b) return;
+      var k = (a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]))
+        ? a[0].toFixed(2)+','+a[1].toFixed(2)+'|'+b[0].toFixed(2)+','+b[1].toFixed(2)
+        : b[0].toFixed(2)+','+b[1].toFixed(2)+'|'+a[0].toFixed(2)+','+a[1].toFixed(2);
+      if(seen[k]) return;
+      seen[k] = 1;
+      out.push([a[0], a[1], b[0], b[1]]);
+    });
+    return out;
+  }
+  // 显式定长虚线：每段以完整虚线起笔，末端不留短碎线
+  function creaseDashes(segs, dash, gap){
+    var out = [], P = dash + gap;
+    (segs||[]).forEach(function(e){
+      var dx = e[2]-e[0], dy = e[3]-e[1], len = Math.hypot(dx, dy);
+      if(len < dash * 0.7) return;
+      var ux = dx/len, uy = dy/len;
+      for(var t = 0; t + dash*0.7 <= len + 1e-6; t += P){
+        var end = Math.min(t + dash, len);
+        if(end - t < dash * 0.7) continue;
+        out.push([e[0]+ux*t, e[1]+uy*t, e[0]+ux*end, e[1]+uy*end]);
+      }
+    });
+    return out;
+  }
+  // 剔除与折线共线重叠的切线实线（含部分重叠、含端点吸附带来的微小偏移），虚线缝隙不再透出灰黑细线
+  function cleanCuts(cuts, creases){
+    var eps = 0.01, tol = 0.85, angTol = 0.03;
+    var cr = (creases||[]).filter(function(e){ return Math.hypot(e[2]-e[0], e[3]-e[1]) > eps; });
+    var out = [];
+    (cuts||[]).forEach(function(c){
+      var dx = c[2]-c[0], dy = c[3]-c[1], len = Math.hypot(dx, dy);
+      if(len <= eps) return;
+      var ux = dx/len, uy = dy/len, spans = [];
+      cr.forEach(function(e){
+        var cdx = e[2]-e[0], cdy = e[3]-e[1], clen = Math.hypot(cdx, cdy);
+        if(clen <= eps) return;
+        var eux = cdx/clen, euy = cdy/clen;
+        if(Math.abs(ux*euy - uy*eux) > angTol) return;
+        var t1 = (e[0]-c[0])*ux + (e[1]-c[1])*uy;
+        var t2 = (e[2]-c[0])*ux + (e[3]-c[1])*uy;
+        var a = Math.max(0, Math.min(t1,t2)), b = Math.min(len, Math.max(t1,t2));
+        if(b - a <= 1.0) return;
+        // 按重叠区间内两点到折线直线的垂距判定，避免折线微倾时整段漏裁
+        var n1 = Math.abs((c[0]+ux*a - e[0])*(-euy) + (c[1]+uy*a - e[1])*eux);
+        var n2 = Math.abs((c[0]+ux*b - e[0])*(-euy) + (c[1]+uy*b - e[1])*eux);
+        if(Math.max(n1,n2) > tol) return;
+        spans.push([a - 0.12, b + 0.12]);
+      });
+      if(!spans.length){ out.push(c); return; }
+      spans.sort(function(p,q){ return p[0]-q[0]; });
+      var mg = [spans[0].slice()];
+      for(var i=1;i<spans.length;i++){
+        var last = mg[mg.length-1];
+        if(spans[i][0] <= last[1]) last[1] = Math.max(last[1], spans[i][1]);
+        else mg.push(spans[i].slice());
+      }
+      var cur = 0;
+      mg.forEach(function(sp){
+        if(sp[0] - cur > 0.25) out.push([c[0]+ux*cur, c[1]+uy*cur, c[0]+ux*sp[0], c[1]+uy*sp[0]]);
+        cur = Math.max(cur, sp[1]);
+      });
+      if(len - cur > 0.25) out.push([c[0]+ux*cur, c[1]+uy*cur, c[2], c[3]]);
+    });
+    return out;
+  }
+  // 出血线：复刻 box-calc-engine/public/cline/preview.html 的近似算法（不是精确矢量外扩/布尔偏移）
+  // 从 v2 faces 的 dlist + x/y 偏移拼印刷面轮廓（排除粘口 HK），先 2×BL 粗描边，再以当前纸色回填内侧；
+  // 线条颜色与线宽与切线一致（白卡黑线、其它材质白线，0.6px 视觉宽度），出血带随材质一起着色。
+  function bleedToPath(dlist, ox, oy){
+    ox = ox || 0; oy = oy || 0;
+    var r4 = function(x){ return Math.round(x * 10000) / 10000; }, s = '';
+    (dlist||[]).forEach(function(o){
+      if(o.m === 'M') s += 'M'+r4(o.x+ox)+','+r4(o.y+oy)+' ';
+      else if(o.m === 'L') s += 'L'+r4(o.x+ox)+','+r4(o.y+oy)+' ';
+      else if(o.m === 'A') s += 'A'+o.rx+','+o.ry+' 0 0 '+(o.dir?1:0)+' '+r4(o.x+ox)+','+r4(o.y+oy)+' ';
+      else if(o.m === 'Z') s += 'Z ';
+    });
+    return s.trim();
+  }
+  function bleedSvg(faces, bl, u, fill, ink){
+    if(!(bl > 0) || !Array.isArray(faces) || !faces.length) return '';
+    var hasGlue = faces.some(function(f){ return f.name === 'HK'; });
+    var dPrint = faces.filter(function(f){ return !hasGlue || f.name !== 'HK'; }).map(function(f){ return bleedToPath(f.dlist, f.x, f.y); }).join(' ');
+    if(!dPrint) return '';
+    var lw = 0.6 * u, outer = bl * 2, inner = outer - lw * 2;
+    var s = '<g pointer-events="none"><path d="'+dPrint+'" fill="none" stroke="'+ink+'" stroke-width="'+outer.toFixed(3)+'" stroke-linejoin="round"/>';
+    if(inner > 0.05 * u) s += '<path d="'+dPrint+'" fill="none" stroke="'+fill+'" stroke-width="'+inner.toFixed(3)+'" stroke-linejoin="round"/>';
+    return s + '</g>';
+  }
+  // u = 每屏幕像素对应的用户单位；线宽 / 字号 / 箭头均按 u 补偿，缩放时视觉大小恒定
+  function dimH(x0,x1,y,label,u){
+    var c = '#e06c16', sw = 0.6*u, a = 3.6*u, t = 4*u, hw = 2*u;
+    return '<g stroke="'+c+'" fill="none" stroke-width="'+sw+'">'+
+      '<line x1="'+x0+'" y1="'+y+'" x2="'+x1+'" y2="'+y+'"/>'+
+      '<line x1="'+x0+'" y1="'+(y-t)+'" x2="'+x0+'" y2="'+(y+t)+'"/>'+
+      '<line x1="'+x1+'" y1="'+(y-t)+'" x2="'+x1+'" y2="'+(y+t)+'"/>'+
+      '<path d="M'+x0+' '+y+'l'+a+' '+(-hw)+'v'+(2*hw)+'Z M'+x1+' '+y+'l-'+a+' '+(-hw)+'v'+(2*hw)+'Z" fill="'+c+'" stroke="none"/>'+
+      '</g><text x="'+((x0+x1)/2)+'" y="'+(y-5*u)+'" text-anchor="middle" font-size="'+(11*u)+'" font-weight="700" fill="'+c+'" paint-order="stroke" stroke="#f3f4f6" stroke-width="'+(3*u)+'" stroke-linejoin="round">'+esc(label)+'</text>';
+  }
+  function dimV(y0,y1,x,label,u){
+    var c = '#e06c16', sw = 0.6*u, a = 3.6*u, t = 4*u, hw = 2*u, my = (y0+y1)/2;
+    return '<g stroke="'+c+'" fill="none" stroke-width="'+sw+'">'+
+      '<line x1="'+x+'" y1="'+y0+'" x2="'+x+'" y2="'+y1+'"/>'+
+      '<line x1="'+(x-t)+'" y1="'+y0+'" x2="'+(x+t)+'" y2="'+y0+'"/>'+
+      '<line x1="'+(x-t)+'" y1="'+y1+'" x2="'+(x+t)+'" y2="'+y1+'"/>'+
+      '<path d="M'+x+' '+y0+'l'+(-hw)+' '+a+'h'+(2*hw)+'Z M'+x+' '+y1+'l'+(-hw)+' '+(-a)+'h'+(2*hw)+'Z" fill="'+c+'" stroke="none"/>'+
+      '</g><text x="'+(x-5*u)+'" y="'+my+'" text-anchor="middle" font-size="'+(11*u)+'" font-weight="700" fill="'+c+'" transform="rotate(-90 '+(x-5*u)+' '+my+')" paint-order="stroke" stroke="#f3f4f6" stroke-width="'+(3*u)+'" stroke-linejoin="round">'+esc(label)+'</text>';
+  }
+  /* 尺寸标注避让：L/W/H 提示线不允许压在任何刀版线上（切线/折线/挖孔/面板边），
+   * 一律优先放在两条平行刀版线之间的空档中点；端点仍落在两侧折线上（制造尺寸口径）。 */
+  function dimObstacles(m){
+    var h = [], v = [], tol = 0.4;
+    function add(x1, y1, x2, y2){
+      if(Math.abs(y1 - y2) <= tol && Math.abs(x1 - x2) > 0.05) h.push({ a:Math.min(x1,x2), b:Math.max(x1,x2), v:(y1+y2)/2 });
+      else if(Math.abs(x1 - x2) <= tol && Math.abs(y1 - y2) > 0.05) v.push({ a:Math.min(y1,y2), b:Math.max(y1,y2), v:(x1+x2)/2 });
+    }
+    (m.cutSegs||[]).forEach(function(e){ add(e[0],e[1],e[2],e[3]); });
+    (m.creaseSegs||[]).forEach(function(e){ add(e[0],e[1],e[2],e[3]); });
+    (m.panels||[]).forEach(function(p){
+      var q = p.pts||[];
+      for(var i=0;i<q.length;i++){ var r=q[(i+1)%q.length]; add(q[i][0],q[i][1],r[0],r[1]); }
+    });
+    (m.holes||[]).forEach(function(hole){
+      var q = (Array.isArray(hole.pts) && Array.isArray(hole.pts[0])) ? hole.pts : (hole.pts||[]);
+      for(var i=0;i<q.length;i++){ var r=q[(i+1)%q.length]; add(q[i][0],q[i][1],r[0],r[1]); }
+    });
+    return { h:h, v:v };
+  }
+  function dimSpanOverlap(sp, a, b){ return sp.a < b - 0.2 && sp.b > a + 0.2; }
+  // 取 x≈pos / y≈pos 处与标注跨度重合最长的那条竖直/水平刀版线（避免误选拐角短线），
+  // 用它与对侧线的公共区间约束标注端点，使箭头始终落在两侧折线上
+  function dimBoundary(lines, pos, tol, spanA, spanB){
+    var best = null, bestScore = -Infinity;
+    lines.forEach(function(sp){
+      var d = Math.abs(sp.v - pos);
+      if(d > tol) return;
+      var ov = Math.max(0, Math.min(sp.b, spanB) - Math.max(sp.a, spanA));
+      var score = ov - d * 20;
+      if(score > bestScore){ bestScore = score; best = { d:d, a:sp.a, b:sp.b, ov:ov }; }
+    });
+    return best && best.ov > 2 ? best : null;
+  }
+  // before/after：文字与箭头相对标注线两侧的留白（水平标注=上/下，竖直标注=左/右）
+  function pickDimCoord(lines, lo, hi, spanA, spanB, ideal, before, after, extraAvoid){
+    var rel = lines.filter(function(sp){ return dimSpanOverlap(sp, spanA, spanB); });
+    var vals = [], seen = {};
+    rel.forEach(function(sp){ var k = sp.v.toFixed(2); if(!seen[k]){ seen[k]=1; vals.push(sp.v); } });
+    vals.sort(function(a,b){ return a-b; });
+    var minGap = before + after + 1;
+    var cands = [];
+    // 优先候选：相邻两条平行刀版线之间的中点
+    for(var i=0;i+1<vals.length;i++) if(vals[i+1]-vals[i] >= minGap) cands.push((vals[i]+vals[i+1])/2);
+    var mg = lo != null && hi != null ? Math.min(2, (hi-lo)*0.2) : 0;
+    if(lo != null && hi != null && hi - lo >= minGap) cands.push((lo+hi)/2);
+    cands = cands.filter(function(v){ return (lo == null || v >= lo+mg) && (hi == null || v <= hi-mg); });
+    if(!cands.length) cands = [Math.max(lo == null ? ideal : lo, Math.min(hi == null ? ideal : hi, ideal))];
+    function cost(v){
+      var c = Math.abs(v - ideal) * 0.35;
+      rel.forEach(function(sp){
+        var need = sp.v < v ? before : after, d = Math.abs(sp.v - v);
+        if(d < need) c += (need - d) * 100;
+      });
+      (extraAvoid||[]).forEach(function(o){
+        var need = o.v < v ? before : after, d = Math.abs(o.v - v);
+        if(d < need) c += (need - d) * 100;
+      });
+      return c;
+    }
+    var best = cands[0], bc = cost(best);
+    for(var j=1;j<cands.length;j++){ var cc = cost(cands[j]); if(cc < bc){ bc = cc; best = cands[j]; } }
+    return best;
+  }
+  // 平移只改 viewBox：几何/尺寸箭头/出血线都在模型坐标系内，无需重建上千个 <line>
+  function applyViewBox(){
+    var vb = S._vb, svg = $('seSvg');
+    if(!vb || !svg) return;
+    var cx = vb.baseCx + (S.pan ? (S.pan.x || 0) : 0);
+    var cy = vb.baseCy + (S.pan ? (S.pan.y || 0) : 0);
+    vb.cx = cx; vb.cy = cy;
+    vb.vx = cx - vb.vw/2; vb.vy = cy - vb.vh/2;
+    svg.setAttribute('viewBox', [vb.vx, vb.vy, vb.vw, vb.vh].join(' '));
+  }
+  function drawDieline(){
+    var m = S.model, svg = $('seSvg');
+    if(!svg) return;
+    if(S.error){ showCanvasError(S.error); return; }
+    if(!m || !m.panels || !m.panels.length){ svg.innerHTML = ''; return; }
+    var bb = m.bbox || panelBB([].concat.apply([], m.panels.map(function(p){ return p.pts || []; })));
+    if(!bb) return;
+    var pad = 20;
+    var x0 = bb.x0 - pad, y0 = bb.y0 - pad, w = bb.w + pad*2, h = bb.h + pad*2;
+    var z = S.zoom || 1;  // 100% = 居中适应窗口；>1 放大，<1 缩小
+    var vw = w / z, vh = h / z;
+    var cx = x0 + w/2 + (S.pan ? (S.pan.x || 0) : 0);
+    var cy = y0 + h/2 + (S.pan ? (S.pan.y || 0) : 0);
+    var vx = cx - vw/2, vy = cy - vh/2;
+    S._vb = { x0:x0, y0:y0, w:w, h:h, z:z, vx:vx, vy:vy, vw:vw, vh:vh, cx:cx, cy:cy, baseCx:x0+w/2, baseCy:y0+h/2 };
+    applyViewBox();
+    var u = unitPerPx(), sw = 0.6*u, swFold = 1*u;
+    var paper = curPaperOfMat();
+    var crSegs = snapCreases(m.creaseSegs || []);
+    // 同时用原始折线与吸附后折线裁切线，避免端点吸附偏移后仍有实线压在虚线缝隙上
+    var cutSegs = cleanCuts(m.cutSegs || [], (m.creaseSegs || []).concat(crSegs));
+    var dashes = creaseDashes(crSegs, 8*u, 6*u);
+    var s = '<g>';
+    // 最底层出血线（与切线同色，内侧用当前纸色回填，使出血带与面板材质连成一体；BL=0 时不画）
+    s += bleedSvg(S.bleedFaces || [], S.bleed, u, paper.fill, paper.cut);
+    // 面板填充随当前材质（白卡→白色，牛皮/瓦楞→对应牛皮色）；面板不描边，避免折线上出现实线底纹
+    (m.panels||[]).forEach(function(p){
+      var pts = p.pts || [];
+      if(pts.length < 3) return;
+      s += '<polygon points="'+pts.map(function(q){ return q[0]+','+q[1]; }).join(' ')+'" fill="'+paper.fill+'" stroke="none"/>';
+    });
+    // 挖孔
+    (m.holes||[]).forEach(function(hole){
+      var pts = hole.pts || hole;
+      if(Array.isArray(pts) && pts.length >= 3 && Array.isArray(pts[0])){
+        s += '<polygon points="'+pts.map(function(q){ return q[0]+','+q[1]; }).join(' ')+'" fill="#f3f4f6" stroke="'+paper.cut+'" stroke-width="'+sw+'"/>';
+      }
+    });
+    // 折线底衬：与纸面同色、butt 端点，使虚线空隙不透出画布底色且不侵蚀切线拐角
+    crSegs.forEach(function(e){
+      s += '<line x1="'+e[0]+'" y1="'+e[1]+'" x2="'+e[2]+'" y2="'+e[3]+'" stroke="'+paper.fill+'" stroke-width="'+(2*u)+'" stroke-linecap="butt"/>';
+    });
+    // 切线（固定 0.6px 屏幕线宽，不随缩放变化；已剔除与折线共线重叠的段）
+    cutSegs.forEach(function(e){
+      s += '<line x1="'+e[0]+'" y1="'+e[1]+'" x2="'+e[2]+'" y2="'+e[3]+'" stroke="'+paper.cut+'" stroke-width="'+sw+'" stroke-linecap="butt"/>';
+    });
+    // 折线 / 压痕线：1px 屏幕线宽，显式定长虚线 butt 端点，拐角无碎线 / 灰边
+    dashes.forEach(function(e){
+      s += '<line x1="'+e[0]+'" y1="'+e[1]+'" x2="'+e[2]+'" y2="'+e[3]+'" stroke="'+paper.crease+'" stroke-width="'+swFold+'" stroke-linecap="butt"/>';
+    });
+    // 仅 L / W / H 三条尺寸箭头：放在盒身中部，并上下 / 左右错位避免重叠
+    var byName = {};
+    (m.panels||[]).forEach(function(p){ var r = panelBB(p.pts); if(r && p.name && !byName[p.name]) byName[p.name] = r; });
+    var pL = byName['后板'] || byName['前板'] || null;
+    var pW = byName['右板'] || byName['左板'] || null;
+    var pH = byName['左板'] || byName['前板'] || byName['右板'] || null;
+    if(!pL){ // 兜底：最高的竖直主面板
+      (m.panels||[]).forEach(function(p){ var r=panelBB(p.pts); if(r && (!pL || r.h > pL.h)) pL=r; });
+    }
+    if(!pW && pL){
+      (m.panels||[]).forEach(function(p){ var r=panelBB(p.pts); if(r && Math.abs(r.h-pL.h)<2 && r.w < pL.w && (!pW || r.w < pW.w)) pW=r; });
+    }
+    if(!pH) pH = pW || pL;
+    var bodyTop = Math.min(pL ? pL.y0 : bb.y0, pW ? pW.y0 : bb.y0);
+    var bodyBot = Math.max(pL ? pL.y1 : bb.y1, pW ? pW.y1 : bb.y1);
+    var bodyH = Math.max(1, bodyBot - bodyTop);
+    var midY = (bodyTop + bodyBot) / 2;
+    var stagger = Math.min(30, bodyH * 0.16);
+    // 箭头端点落在两侧折线上；标注线本体优先放在两条平行刀版线之间的空档，不压任何切线/折线
+    var obs = dimObstacles(m), beforeH = 15 * u, afterH = 4 * u, usedH = [];
+    if(pL){
+      var bl = dimBoundary(obs.v, pL.x0, 1.2, pL.y0, pL.y1), br = dimBoundary(obs.v, pL.x1, 1.2, pL.y0, pL.y1);
+      var ly0 = bl && br ? Math.max(bl.a, br.a) : pL.y0, ly1 = bl && br ? Math.min(bl.b, br.b) : pL.y1;
+      if(ly1 - ly0 < 20 * u){ ly0 = pL.y0; ly1 = pL.y1; }
+      var yL = pickDimCoord(obs.h, ly0, ly1, pL.x0, pL.x1, midY - stagger, beforeH, afterH, usedH);
+      usedH.push({ v:yL });
+      s += dimH(pL.x0, pL.x1, yL, 'L ' + fmt(S.values.L), u);
+    }
+    if(pW){
+      var wl = dimBoundary(obs.v, pW.x0, 1.2, pW.y0, pW.y1), wr = dimBoundary(obs.v, pW.x1, 1.2, pW.y0, pW.y1);
+      var wy0 = wl && wr ? Math.max(wl.a, wr.a) : pW.y0, wy1 = wl && wr ? Math.min(wl.b, wr.b) : pW.y1;
+      if(wy1 - wy0 < 20 * u){ wy0 = pW.y0; wy1 = pW.y1; }
+      var yW = pickDimCoord(obs.h, wy0, wy1, pW.x0, pW.x1, midY + stagger, beforeH, afterH, usedH);
+      s += dimH(pW.x0, pW.x1, yW, 'W ' + fmt(S.values.W), u);
+    }
+    if(pH){
+      var ht = dimBoundary(obs.h, pH.y0, 1.2, pH.x0, pH.x1), hb = dimBoundary(obs.h, pH.y1, 1.2, pH.x0, pH.x1);
+      var hx0 = ht && hb ? Math.max(ht.a, hb.a) : pH.x0, hx1 = ht && hb ? Math.min(ht.b, hb.b) : pH.x1;
+      if(hx1 - hx0 < 20 * u){ hx0 = pH.x0; hx1 = pH.x1; }
+      var hx = pickDimCoord(obs.v, hx0, hx1, pH.y0, pH.y1, (pH.x0 + pH.x1) / 2, 15 * u, 4 * u, []);
+      s += dimV(pH.y0, pH.y1, hx, 'H ' + fmt(S.values.H), u);
+    }
+    s += '</g>';
+    svg.innerHTML = s;
+  }
+
+  /* ---- 与工作台通信 ---- */
+  var timer = null;
+  function schedulePreview(){
+    clearTimeout(timer);
+    $('seApply').disabled = true;
+    if(S.error) return;
+    timer = setTimeout(function(){
+      send({ type:'bxh:size-edit-preview', values:Object.assign({}, S.values), materialIndex:S.materialIndex, bleed:S.bleed });
+    }, 260);
+  }
+  window.addEventListener('message', function(e){
+    var d = e.data || {};
+    if(!d || String(d.type||'').indexOf('bxh:size-edit-') !== 0) return;
+    if(d.type === 'bxh:size-edit-init'){
+      S.values = Object.assign({}, d.values || S.values);
+      S.materialIndex = d.materialIndex || 0;
+      S.matGroup = '';
+      closeMatPop();
+      S.limits = d.limits || {};
+      S.wRule = Number(d.wRule) || 0;
+      S.materials = d.materials || [];
+      S.model = d.model || null;
+      S.advMeta = d.advMeta || [];
+      S.advValues = d.advValues || {};
+      S.sizeBasis = d.sizeBasis || null;
+      S.bleed = Number.isFinite(+d.bleed) ? Math.max(0, Math.min(10, +d.bleed)) : 3;
+      S.bleedFaces = d.bleedFaces || null;
+      if($('BL')) $('BL').value = S.bleed;
+      $('seBoxName').textContent = d.boxName || '';
+      // 每次打开材质/尺寸窗口，刀版默认居中并适应窗口大小
+      S.zoom = 1; S.pan = {x:0, y:0};
+      $('seZoomText').textContent = '100%';
+      S.error = ''; showCanvasError(''); showLimitMsg('');
+      ensureMatAvailable(); syncMatByT();
+      renderBasic(); renderAdv(); renderSizeRef(); drawDieline();
+    } else if(d.type === 'bxh:size-edit-preview'){
+      if(d.error){
+        S.error = String(d.error).split('（')[0];
+        showCanvasError(S.error);
+        showLimitMsg(d.error);
+        (d.invalid || []).forEach(function(k){
+          var inp = $('seInp_' + k); if(inp) inp.classList.add('bad');
+        });
+        $('seApply').disabled = true;
+        return;
+      }
+      if(S.error) return;   // 本地已判定越界，丢弃在途的旧预览回包
+      if(d.values && !['L','W','H'].every(function(k){
+        return Math.abs(Number(d.values[k]) - Number(S.values[k])) < 0.01;
+      })) return;           // 参数已变更，丢弃过期回包
+      S.error = ''; showCanvasError('');
+      if(d.values){
+        S.values = Object.assign({}, S.values);
+        Object.keys(d.values).forEach(function(k){
+          var n = Number(d.values[k]);
+          if(Number.isFinite(n)) S.values[k] = +n.toFixed(2);
+        });
+      }
+      S.model = d.model || S.model;
+      S.advValues = d.advValues || {};
+      if(Array.isArray(d.bleedFaces)) S.bleedFaces = d.bleedFaces;
+      var lim = S.limits || {};
+      Object.keys(S.values).forEach(function(k){
+        var inp = $('seInp_'+k);
+        if(inp && document.activeElement !== inp){ inp.value = fmt(S.values[k]); inp.dataset.committed = inp.value; }
+      });
+      if(d.sizeBasis) S.sizeBasis = d.sizeBasis;
+      ensureMatAvailable(); syncMatByT(); renderAdv(); renderSizeRef(); drawDieline();
+      $('seApply').disabled = false;
+      if(d.warning && !$('seLimitMsg').textContent) showLimitMsg(d.warning);
+    } else if(d.type === 'bxh:size-edit-3d'){
+      if(d.dataUrl){ $('se3dImg').src = d.dataUrl; }
+    }
+  });
+
+  $('seMatCats').addEventListener('click', function(e){
+    e.stopPropagation();
+    var b = e.target.closest('button[data-group]'); if(!b) return;
+    S.matGroup = b.dataset.group; renderMatPop();
+  });
+  $('seMatItems').addEventListener('click', function(e){
+    e.stopPropagation();
+    var b = e.target.closest('button[data-idx]'); if(!b) return;
+    chooseMat(+b.dataset.idx);
+  });
+  document.addEventListener('click', function(e){
+    if(S.matOpen && !e.target.closest('#seMatPop') && !e.target.closest('#seMatTrigger')) closeMatPop();
+  });
+  $('seAdvToggle').addEventListener('click', function(){
+    closeMatPop();
+    var open = this.getAttribute('aria-expanded') !== 'true';
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('seAdvToggleTxt').textContent = open ? '收起' : '展开';
+    $('seAdvWrap').hidden = !open;
+  });
+  $('seModeSeg').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-mode]'); if(!b) return;
+    S.mode = b.dataset.mode;
+    $('seModeSeg').querySelectorAll('button').forEach(function(x){ x.classList.toggle('active', x===b); });
+    $('seView2d').hidden = S.mode !== '2d';
+    $('seView3d').hidden = S.mode !== '3d';
+    $('seZoom').hidden = S.mode !== '2d';
+    $('seCanvas').classList.toggle('mode3d', S.mode === '3d');
+    if(S.mode === '3d') send({ type:'bxh:size-edit-3d' });
+  });
+  function setZoom(z){
+    S.zoom = Math.max(0.4, Math.min(4, +z.toFixed(3)));
+    $('seZoomText').textContent = Math.round(S.zoom*100)+'%';
+    drawDieline();
+  }
+  function svgPoint(cx, cy){
+    var svg = $('seSvg'); if(!svg || !svg.createSVGPoint || !svg.getScreenCTM) return null;
+    try{ var p = svg.createSVGPoint(); p.x = cx; p.y = cy; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+    catch(_){ return null; }
+  }
+  function unitPerPx(){
+    var vb = S._vb, svg = $('seSvg'); if(!vb || !svg) return 1;
+    var r = svg.getBoundingClientRect(); if(!r.width || !r.height) return 1;
+    var k = Math.min(r.width/vb.vw, r.height/vb.vh);
+    return k > 0 ? 1/k : 1;
+  }
+  // 滚轮以指针为锚点缩放（z 越大内容越大，100% 为居中适应窗口）
+  function applyWheelZoom(e){
+    var vb = S._vb; if(!vb) return;
+    var p = svgPoint(e.clientX, e.clientY);
+    var z0 = S.zoom || 1;
+    var z1 = Math.max(0.4, Math.min(4, z0 * (e.deltaY < 0 ? 1.12 : 1/1.12)));
+    if(Math.abs(z1 - z0) < 1e-6) return;
+    if(p){
+      var cx1 = p.x - (p.x - vb.cx) * (z0/z1);
+      var cy1 = p.y - (p.y - vb.cy) * (z0/z1);
+      S.pan.x = cx1 - (vb.x0 + vb.w/2);
+      S.pan.y = cy1 - (vb.y0 + vb.h/2);
+    }
+    setZoom(z1);
+  }
+  var zoomRaf = 0, zoomEv = null;
+  $('seView2d').addEventListener('wheel', function(e){
+    if(S.mode !== '2d') return;
+    e.preventDefault();
+    zoomEv = e;
+    if(zoomRaf) return;
+    zoomRaf = requestAnimationFrame(function(){ zoomRaf = 0; var ev = zoomEv; zoomEv = null; if(ev) applyWheelZoom(ev); });
+  }, { passive:false });
+  // 按住拖拽平移
+  var drag = null, canvas = $('seCanvas');
+  canvas.addEventListener('pointerdown', function(e){
+    if(S.mode !== '2d' || e.button !== 0 || (e.target.closest && e.target.closest('#seZoom'))) return;
+    drag = { id:e.pointerId, x:e.clientX, y:e.clientY, px:S.pan.x, py:S.pan.y, u:unitPerPx() };
+    canvas.classList.add('dragging');
+    try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  var panRaf = 0;
+  function flushPan(){ panRaf = 0; applyViewBox(); }
+  canvas.addEventListener('pointermove', function(e){
+    if(!drag || e.pointerId !== drag.id) return;
+    var u = drag.u;
+    S.pan.x = drag.px - (e.clientX - drag.x) * u;
+    S.pan.y = drag.py - (e.clientY - drag.y) * u;
+    if(!panRaf) panRaf = requestAnimationFrame(flushPan);
+  });
+  function endDrag(e){
+    if(!drag || (e && e.pointerId !== drag.id)) return;
+    if(panRaf){ cancelAnimationFrame(panRaf); flushPan(); }
+    drag = null; canvas.classList.remove('dragging');
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('lostpointercapture', endDrag);
+  $('seZoomIn').addEventListener('click', function(){ setZoom((S.zoom||1) + 0.2); });
+  $('seZoomOut').addEventListener('click', function(){ setZoom((S.zoom||1) - 0.2); });
+  $('seZoomText').addEventListener('click', function(){ S.pan = {x:0,y:0}; setZoom(1); });
+  window.addEventListener('resize', drawDieline);
+  $('seClose').addEventListener('click', function(){ send({ type:'bxh:size-edit-cancel' }); });
+  $('seCancel').addEventListener('click', function(){ send({ type:'bxh:size-edit-cancel' }); });
+  $('seApply').addEventListener('click', function(){
+    // 确认应用前补提交尚未失焦的输入，保证应用值与表单一致
+    ['L','W','H','t'].forEach(function(k){
+      var inp = $('seInp_' + k);
+      if(inp && inp.dataset.committed !== inp.value) inp.dispatchEvent(new Event('change', { bubbles:true }));
+    });
+    var bl = $('BL');
+    if(bl && bl.dataset.committed !== bl.value) bl.dispatchEvent(new Event('change', { bubbles:true }));
+    if(S.error) return;
+    send({ type:'bxh:size-edit-apply', values:Object.assign({}, S.values), materialIndex:S.materialIndex, bleed:S.bleed });
+  });
+  send({ type:'bxh:size-edit-ready' });
+})();
+</script>
+</body>
+</html>
