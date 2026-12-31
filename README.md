@@ -1,5 +1,7 @@
 # 盒子工坊（BoxCraft）· AI 包装设计技能
 
+[English](README_EN.md) | 中文
+
 > 版本：`1.1.16` · 入口：`SKILL.md` · 适用对象：具备文件读写、脚本执行与浏览器/网页交付能力的通用 AI Agent
 
 ## 1. 这个技能做什么
@@ -95,7 +97,50 @@ templates/               工作台、预览页、3D、尺寸弹窗、导出、�
 | 2D / 3D / 成品预览 | 顶栏「预览」→ 切「3D 立体」 | 折叠动画条（展开 → 成型），与 2D 刀版同源渲染 |
 | 导出 | 顶栏「导出」菜单 | 印刷PDF CMYK / 印刷PDF RGB / 刀版PDF / 刀版DXF（切线/折线/出血分层）/ 预览PNG |
 
-## 8. Agent 必须遵守的约束
+## 8. 界面截图图集
+
+> 以下截图来自一套**完全虚构的演示设计**（抹茶纸杯蛋糕锥形方盒），仅展示操作流程与界面能力，不含任何真实会话、真实客户或真实业务数据。
+
+**1. 自然语言下单 → 工作台**
+![01 自然语言下单](docs/screenshots/01-natural-language-order.png)
+
+**2. 尺寸 / 材质弹窗与标注线（不压刀版线）**
+![02 尺寸材质弹窗与标注线](docs/screenshots/02-size-material-dialog.png)
+
+**2b. 应用尺寸后的刀版**
+![02b 尺寸应用后的刀版](docs/screenshots/02b-dieline-after-resize.png)
+
+**3. 参考线拖拽与标尺 1:1 对齐**
+![03 参考线拖拽与标尺对齐](docs/screenshots/03-guides-and-rulers.png)
+
+**4. 添加可编辑文字（双击改字、进图层）**
+![04 添加可编辑文字](docs/screenshots/04-editable-text.png)
+
+**5. 素材与 AI 生图拖拽、3D 同步贴图**
+![05 素材与AI生图拖拽](docs/screenshots/05-assets-and-ai-image.png)
+
+**6. 框选与嵌套组合**
+![06 框选与嵌套组合](docs/screenshots/06-marquee-and-grouping.png)
+
+**7. 单面聚焦模式（其余淡化 10%、无高光）**
+![07 单面聚焦模式](docs/screenshots/07-single-face-focus.png)
+
+**8. 单面配色与纹理**
+![08 单面配色与纹理](docs/screenshots/08-face-color-and-texture.png)
+
+**9. 图层面板管理**
+![09 图层面板管理](docs/screenshots/09-layer-panel.png)
+
+**10. 2D / 3D 与成品预览（折叠动画）**
+![10 3D与成品预览](docs/screenshots/10-3d-and-preview.png)
+
+**11. 导出菜单（CMYK / RGB PDF、刀版 PDF / DXF、PNG）**
+![11 导出菜单](docs/screenshots/11-export-menu.png)
+
+**12. CMYK 印刷 PDF 导出完成**
+![12 印刷PDF导出完成](docs/screenshots/12-cmyk-pdf-exported.png)
+
+## 9. Agent 必须遵守的约束
 
 1. **刀版找服务端**：几何一律经服务端签名接口计算，**不自造 SVG 路径、不本地算盒型公式**；裸调接口返回 401。盒型 id 严格为 `bk-` + 8 位十六进制。
 2. **`design.json` 是唯一数据源**：改稿 = 改 JSON + 重新合成，绝不手写 / 拼贴 HTML。
@@ -108,7 +153,7 @@ templates/               工作台、预览页、3D、尺寸弹窗、导出、�
 
 详细规则见 `SKILL.md`「九条铁律」及 `references/` 对应文档。
 
-## 9. 交付物与验收清单
+## 10. 交付物与验收清单
 
 - **设计稿**：`design.json`（真相源）+ 合成后的工作台网页
 - **导出件**（按需）：CMYK 印刷 PDF、刀版 PDF / DXF、预览 PNG
