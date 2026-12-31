@@ -3,6 +3,10 @@
 [中文](README.md) | English
 
 > Version: `1.1.16` · Entry point: `SKILL.md` · Audience: general-purpose AI Agents with file I/O, script execution, and browser/page delivery capabilities
+> Website: [https://box.qianqianquege.com/](https://box.qianqianquege.com/) · Contact author: [wugemianfei@163.com](mailto:wugemianfei@163.com)
+
+**115 supported box types (from the "Supported Box Types" page on the official website)**
+![Supported box types](docs/screenshots/00-supported-box-types.png)
 
 ## 1. What this skill does
 
@@ -159,6 +163,11 @@ See the "nine iron rules" in `SKILL.md` and the corresponding documents under `r
 - **Design**: `design.json` (source of truth) + the built workbench page
 - **Exports** (on demand): CMYK print PDF, dieline PDF / DXF, preview PNG
 - **Acceptance**: dieline matches dimensions; callouts never overlap dieline paths; text is selectable and double-click editable; AI assets are layered and draggable; per-face colors apply only to that face and appear in layers; 2D / 3D / preview / PDF are from the same source; no missing font glyphs; exported files open cleanly
+
+## 11. Website and Contact
+
+- Official website (BoxCraft · dieline and 3D preview service): [https://box.qianqianquege.com/](https://box.qianqianquege.com/)
+- Contact author: [wugemianfei@163.com](mailto:wugemianfei@163.com)
 
 ---
 

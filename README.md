@@ -3,6 +3,10 @@
 [English](README_EN.md) | 中文
 
 > 版本：`1.1.16` · 入口：`SKILL.md` · 适用对象：具备文件读写、脚本执行与浏览器/网页交付能力的通用 AI Agent
+> 官网：[https://box.qianqianquege.com/](https://box.qianqianquege.com/) · 联系作者：[wugemianfei@163.com](mailto:wugemianfei@163.com)
+
+**已支持 115 款盒型（官网「支持盒型」页）**
+![支持盒型一览](docs/screenshots/00-supported-box-types.png)
 
 ## 1. 这个技能做什么
 
@@ -158,6 +162,11 @@ templates/               工作台、预览页、3D、尺寸弹窗、导出、�
 - **设计稿**：`design.json`（真相源）+ 合成后的工作台网页
 - **导出件**（按需）：CMYK 印刷 PDF、刀版 PDF / DXF、预览 PNG
 - **验收要点**：刀版与尺寸一致、标注线不压刀线、文字可选中双击修改、AI 素材分层可拖拽、单面配色只作用于该面且进图层、2D/3D/预览/PDF 同源、字体不缺字、导出文件可打开
+
+## 11. 官网与联系作者
+
+- 官网（盒型工坊 · 刀版与 3D 预览服务）：[https://box.qianqianquege.com/](https://box.qianqianquege.com/)
+- 联系作者：[wugemianfei@163.com](mailto:wugemianfei@163.com)
 
 ---
 
