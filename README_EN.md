@@ -46,6 +46,28 @@ If the user only says what the box holds without a box type or dimensions, estim
 git clone https://github.com/aigpf/boxcraft-skills.git
 ```
 
+### 3.1 Let the Agent install it for you (recommended)
+
+You do not need to run the commands yourself. Copy the entire prompt below and **paste it into the Agent's chat input** (works with Doubao / 豆包, WorkBuddy, dsh, or any Agent that can read/write files and run terminal commands). It will clone, install, verify, and load the skill automatically:
+
+```text
+Please install the "BoxCraft" (盒子工坊) skill for me. Repository: https://github.com/aigpf/boxcraft-skills.git
+
+1. Run git clone into a temporary directory.
+2. Copy the full repository contents into my Agent skills directory, keeping the folder name exactly boxcraft (for WorkBuddy: ~/.workbuddy/skills/boxcraft; for other Agents, follow their skills-directory convention, or ask me if unsure). The folder should contain SKILL.md, references/, scripts/, templates/, README.md, README_EN.md, and docs/screenshots/.
+3. Run node scripts/check_config.js inside that folder and confirm the result is consistent (0 findings). If it reports a directory-name mismatch, the folder is not named boxcraft — fix the path and retry.
+4. Read SKILL.md at the root and load the skill according to its execution rules.
+5. Do not modify the skill source code and do not configure auto-start. When done, report the install path, the verification result, and a short summary of available features.
+```
+
+| Agent | How to hand it this prompt |
+|---|---|
+| **Doubao (豆包)** | Start a new chat, paste the whole prompt, and let it clone and install the skill locally |
+| **WorkBuddy** | Start a new chat, paste the whole prompt; default skills directory is `~/.workbuddy/skills/boxcraft`, and it loads `SKILL.md` after installation |
+| **dsh** | Paste the whole prompt into the dsh session so it clones the repo, places it in the skills directory, and runs the check |
+
+> If your Agent cannot run terminal commands, send it the prompt anyway to get step-by-step instructions, then run `git clone` and `node scripts/check_config.js` manually on your machine.
+
 - To use as an Agent Skill, place the repository in your skills directory (for example `~/.workbuddy/skills/boxcraft`) and let the Agent read `SKILL.md` at the root for full execution rules. Keeping the directory name `boxcraft` ensures `scripts/check_config.js` passes its directory-name check.
 - Run `node scripts/check_config.js` to verify configuration consistency (`0` findings expected).
 - For the local design library and workbench, start the local server on demand (do not configure it as an auto-start service):

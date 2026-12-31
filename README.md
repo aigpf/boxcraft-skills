@@ -46,6 +46,28 @@
 git clone https://github.com/aigpf/boxcraft-skills.git
 ```
 
+### 3.1 把 Git 地址交给 Agent 自行安装（推荐）
+
+不用自己敲命令。把下面整段提示词**直接复制粘贴到 Agent 对话输入框**（豆包、WorkBuddy、dsh 等具备文件读写与终端执行能力的 Agent 都适用），它会自动完成克隆、放置、自检与加载：
+
+```text
+请帮我安装「盒子工坊（BoxCraft）」技能，仓库地址：https://github.com/aigpf/boxcraft-skills.git
+
+1. 用 git clone 把仓库克隆到临时目录；
+2. 把仓库内容完整复制到本机的 Agent 技能目录，目录名必须保持 boxcraft（例如 WorkBuddy 为 ~/.workbuddy/skills/boxcraft；其它 Agent 按各自技能目录约定，若不确定目录先告诉我）；目录中应包含 SKILL.md、references/、scripts/、templates/、README.md、README_EN.md 与 docs/screenshots/；
+3. 在技能目录执行 node scripts/check_config.js，确认结果为「一致（0 项提示）」；若报目录名不一致，说明没有放在 boxcraft 目录下，请修正位置后重试；
+4. 阅读根目录 SKILL.md，按其中的执行口径加载该技能；
+5. 不要修改技能源码，不要配置开机自启；完成后告诉我安装路径、自检结果和可用功能概要。
+```
+
+| Agent | 怎么把这段提示词交给它 |
+|---|---|
+| **豆包** | 新建对话 → 整段粘贴到输入框发送，让它自行克隆并安装到本机技能目录 |
+| **WorkBuddy** | 新建对话 → 整段粘贴到输入框发送；默认技能目录 `~/.workbuddy/skills/boxcraft`，完成后它会读取 `SKILL.md` 加载技能 |
+| **dsh** | 在 dsh 会话中整段粘贴发送，让它按提示词克隆仓库、放入技能目录并跑自检 |
+
+> 若所用 Agent 无法执行终端命令，可把上面这段发给它，让它只输出逐条安装步骤，再由你在本地手动执行 `git clone` 与 `node scripts/check_config.js`。
+
 - 作为 Agent Skill 使用时，将仓库放到技能目录（例如 `~/.workbuddy/skills/boxcraft`），由 Agent 读取根目录 `SKILL.md` 获取完整执行口径；目录名保持 `boxcraft` 可与 `scripts/check_config.js` 的目录名自检一致。
 - 运行 `node scripts/check_config.js` 做设定一致性自检（0 项提示即为一致）。
 - 如需使用本地设计库与工作台，按需启动本地服务（不要配开机自启）：
